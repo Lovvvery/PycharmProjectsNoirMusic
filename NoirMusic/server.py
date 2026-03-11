@@ -24,10 +24,12 @@ OPTS = {
     'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
 }
 
+
 def fix_cover(url):
     if url and 'sndcdn.com' in url:
         return re.sub(r'-t\d+x\d+|-large|-crop', '-t500x500', url)
     return url or 'https://via.placeholder.com/500?text=Noir'
+
 
 @app.get("/search")
 async def search(q: str):
@@ -54,5 +56,4 @@ async def get_url(url: str):
     return {"real_url": await asyncio.to_thread(fetch)}
 
 if __name__ == "__main__":
-    # Если порт 8000 занят, поменяй здесь на 8001
     uvicorn.run(app, host="127.0.0.1", port=8000)
