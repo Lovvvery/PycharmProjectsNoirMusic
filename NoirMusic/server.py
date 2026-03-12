@@ -14,7 +14,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Оптимальные настройки для стабильной работы под Windows 11
 OPTS = {
     'quiet': True,
     'nocheckcertificate': True,

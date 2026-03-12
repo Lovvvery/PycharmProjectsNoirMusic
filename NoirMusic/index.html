@@ -7,6 +7,12 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- LOADING SPINNER -->
+    <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+        <div class="spinner"></div>
+        <p>Загружаем музыку...</p>
+    </div>
+    
     <div class="app-wrapper">
         <aside class="side-nav">
             <div class="brand">NOIR</div>
@@ -17,22 +23,87 @@
         </aside>
 
         <main class="main-stage">
-            <div class="search-box">
-                <i class="ri-search-line"></i>
-                <input type="text" id="searchInput" placeholder="Поиск музыки...">
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h2 id="resultsTitle">Рекомендации</h2>
-                <div class="view-switcher">
-                    <button id="gridViewBtn" class="view-btn active" title="Сетка">
-                        <i class="ri-layout-grid-fill"></i>
-                    </button>
-                    <button id="listViewBtn" class="view-btn" title="Список">
-                        <i class="ri-list-unordered"></i>
-                    </button>
+            <!-- ГЛАВНАЯ СТРАНИЦА -->
+            <div id="homeView" class="view-section">
+                <div class="hero-section">
+                    <h1>🎵 Добро пожаловать в NoirMusic</h1>
+                    <p>Ваш путеводитель по музыке</p>
+                    <div class="search-box search-hero">
+                        <i class="ri-search-line"></i>
+                        <input type="text" id="searchInputHero" placeholder="Поиск музыки, артистов...">
+                    </div>
+                </div>
+
+                <!-- БЫСТРЫЕ КАТЕГОРИИ -->
+                <div class="categories-section">
+                    <h2>Быстрый доступ</h2>
+                    <div class="categories-grid">
+                        <div class="category-card" id="catTrending">
+                            <i class="ri-fire-line"></i>
+                            <span>Тренды</span>
+                        </div>
+                        <div class="category-card" id="catFavorites">
+                            <i class="ri-heart-fill"></i>
+                            <span>Избранное</span>
+                        </div>
+                        <div class="category-card" id="catPopular">
+                            <i class="ri-star-fill"></i>
+                            <span>Популярное</span>
+                        </div>
+                        <div class="category-card" id="catGenres">
+                            <i class="ri-music-2-line"></i>
+                            <span>Жанры</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- РАЗНЫЕ СЕКЦИИ -->
+                <div class="content-sections">
+                    <section class="section">
+                        <div class="section-header">
+                            <h3>Рекомендации для вас</h3>
+                            <a href="#" class="view-all" data-query="Русский рэп">Все →</a>
+                        </div>
+                        <div class="section-tracks" id="recTracks"></div>
+                    </section>
+
+                    <section class="section">
+                        <div class="section-header">
+                            <h3>Сейчас в тренде</h3>
+                            <a href="#" class="view-all" data-query="Рэп">Все →</a>
+                        </div>
+                        <div class="section-tracks" id="trendTracks"></div>
+                    </section>
+
+                    <section class="section">
+                        <div class="section-header">
+                            <h3>Популярные артисты</h3>
+                            <a href="#" class="view-all" data-query="Электро">Все →</a>
+                        </div>
+                        <div class="section-tracks" id="artistTracks"></div>
+                    </section>
                 </div>
             </div>
-            <div id="musicGrid" class="music-grid"></div>
+
+            <!-- РЕЗУЛЬТАТЫ ПОИСКА -->
+            <div id="searchResultsView" class="view-section" style="display: none;">
+                <div class="search-box">
+                    <i class="ri-search-line"></i>
+                    <input type="text" id="searchInput" placeholder="Поиск музыки...">
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 id="resultsTitle">Результаты</h2>
+                    <div class="view-switcher">
+                        <button id="gridViewBtn" class="view-btn active" title="Сетка">
+                            <i class="ri-layout-grid-fill"></i>
+                        </button>
+                        <button id="listViewBtn" class="view-btn" title="Список">
+                            <i class="ri-list-unordered"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="musicGrid" class="music-grid"></div>
+            </div>
         </main>
 
         <footer class="player-bar">
