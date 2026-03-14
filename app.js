@@ -18,6 +18,17 @@ function initTelegram() {
     if (Telegram) {
         Telegram.ready();
         Telegram.expand();
+        
+        // Для Telegram Mini App - убираем заголовок и настраиваем интерфейс
+        if (Telegram.MainButton) {
+            Telegram.MainButton.setText('Начать');
+            Telegram.MainButton.show();
+        }
+        
+        // Обработка кликов по основной кнопке
+        Telegram.MainButton.onClick(() => {
+            // Можно добавить действия по клику
+        });
     }
 }
 initTelegram();
@@ -196,6 +207,22 @@ window.onload = async () => {
     
     // Загрузка контента главной страницы
     loadHomePage();
+    
+    // Для Telegram Mini App - улучшаем обработку кликов
+    if (Telegram) {
+        // Убираем возможные проблемы с touch events в Telegram
+        document.addEventListener('touchstart', function() {}, { passive: true });
+        document.addEventListener('touchmove', function() {}, { passive: true });
+        
+        // Улучшаем обработку кликов для Telegram
+        const buttons = document.querySelectorAll('button, .track-card, .category-card');
+        buttons.forEach(btn => {
+            btn.addEventListener('touchstart', (e) => {
+                // Предотвращаем возможные конфликты
+                e.preventDefault();
+            }, { passive: false });
+        });
+    }
 };
 
 function showSearchResults() {
