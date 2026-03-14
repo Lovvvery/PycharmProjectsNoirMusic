@@ -1,15 +1,81 @@
+const Telegram = window.Telegram?.WebApp;
+
+function getApiBase() {
+    if (Telegram && Telegram.initDataUnsafe && Telegram.initDataUnsafe.start_param) {
+        return "http://127.0.0.1:8000";
+    }
+    
+    if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
+        return "http://127.0.0.1:8000";
+    }
+    
+    return "http://127.0.0.1:8000";
+}
+
+const API_BASE = getApiBase();
+
+function initTelegram() {
+    if (Telegram) {
+        Telegram.ready();
+        Telegram.expand();
+    }
+}
+initTelegram();
+
+async function searchMusic(query) {
+    if (!query) return;
+    document.getElementById('loadingSpinner').style.display = 'flex';
+    
+    // Показываем сообщение о поиске
+    document.getElementById('resultsTitle').innerText = "Ищем...";
+    
+    try {
+        console.log('Запрос к серверу:', `${API_BASE}/search?q=${encodeURIComponent(query)}`);
+        const res = await fetch(`${API_BASE}/search?q=${encodeURIComponent(query)}`);
+        
+        if (!res.ok) {
+            throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        
+        const data = await res.json();
+        console.log('Полученные данные:', data);
+        
+        allTracks = data.tracks || [];
+        renderGrid(allTracks, "Результаты поиска");
+        showSearchResults();
+        
+        // Если нет результатов
+        if (allTracks.length === 0) {
+            document.getElementById('resultsTitle').innerText = "Ничего не найдено";
+            musicGrid.innerHTML = '<div style="text-align: center; color: #666; padding: 40px;">Попробуйте другой запрос</div>';
+        }
+    } catch (err) { 
+        console.error("Ошибка сервера:", err);
+        document.getElementById('resultsTitle').innerText = "Ошибка загрузки";
+        musicGrid.innerHTML = `<div style="text-align: center; color: red; padding: 40px;">
+            <p>Не удалось подключиться к серверу</p>
+            <p>Проверьте, что сервер запущен на ${API_BASE}</p>
+            <button onclick="location.reload()" style="padding: 10px 20px; background: var(--accent); color: white; border: none; border-radius: 5px; cursor: pointer;">Попробовать снова</button>
+        </div>`;
+    } finally {
+        document.getElementById('loadingSpinner').style.display = 'none';
+    }
+}
+
 const audio = new Audio();
 audio.crossOrigin = "anonymous";
 let isPlaying = false, currentTrackIndex = -1, allTracks = [], lastSearchTracks = [];
 let favorites = JSON.parse(localStorage.getItem('noir_favs')) || [];
-let hiddenTracks = JSON.parse(localStorage.getItem('noir_hidden')) || []; // Скрытые треки
-let currentView = 'home'; // Отслеживаем какой раздел открыт: 'home' или 'favs'
-let viewMode = localStorage.getItem('noir_view_mode') || 'grid'; // 'grid' или 'list'
-let isShuffleOn = JSON.parse(localStorage.getItem('noir_shuffle')) || false; // Режим перемешивания
-let currentTrackUrl = null; // Отслеживаем текущий трек по URL (для избранного)
-let lastDeletedTrack = null; // Сохраняем последний удаленный трек для восстановления
+let currentView = 'home';
+let viewMode = localStorage.getItem('noir_view_mode') || 'grid';
+let isShuffleOn = JSON.parse(localStorage.getItem('noir_shuffle')) || false;
+let currentTrackUrl = null;
+let lastDeletedTrack = null;
 
-// === КЕШИРОВАНИЕ URL ТРЕКОВ ===
+let lastRecommendationsQuery = 'Popular';
+let lastTrendingsQuery = 'Trending';
+let lastPopularArtistsQuery = 'Popular';
+
 function cacheTrackUrl(scUrl, audioUrl) {
     const cache = JSON.parse(localStorage.getItem('noir_url_cache')) || {};
     cache[scUrl] = audioUrl;
@@ -21,20 +87,27 @@ function getCachedUrl(scUrl) {
     return cache[scUrl] || null;
 }
 
-// Обработчик кнопок "Все" в категориях
 document.querySelectorAll('.view-all').forEach(btn => {
     btn.addEventListener('click', (e) => {
         e.preventDefault();
-        const query = btn.getAttribute('data-query');
+        const section = btn.getAttribute('data-section');
+        let query = btn.getAttribute('data-query');
+        
+        if (section === 'recommendations') {
+            query = lastRecommendationsQuery;
+        } else if (section === 'trending') {
+            query = lastTrendingsQuery;
+        } else if (section === 'popular') {
+            query = lastPopularArtistsQuery;
+        }
+        
         if (query) {
             searchMusic(query);
         }
     });
 });
 
-// Предзагрузка следующего трека в фоне
 async function preloadNextTrack() {
-    // Определяем текущий плейлист в зависимости от вида
     let currentTracks = [];
     if (currentView === 'favs') {
         currentTracks = favorites;
@@ -51,13 +124,12 @@ async function preloadNextTrack() {
     if (isShuffleOn) {
         nextIndex = Math.floor(Math.random() * currentTracks.length);
     } else if (nextIndex >= currentTracks.length) {
-        return; // Конец плейлиста
+        return;
     }
     
     const nextTrack = currentTracks[nextIndex];
     if (!nextTrack) return;
     
-    // Если URL уже закеширован, не загружаем
     if (getCachedUrl(nextTrack.sc_url)) return;
     
     try {
@@ -65,12 +137,10 @@ async function preloadNextTrack() {
         const data = await res.json();
         if (data.real_url) {
             cacheTrackUrl(nextTrack.sc_url, data.real_url);
-            console.log('Preloaded:', nextTrack.title);
         }
     } catch (e) { console.error('Preload error:', e); }
 }
 
-// Очистка кеша при выходе
 window.addEventListener('beforeunload', () => {
     localStorage.removeItem('noir_url_cache');
 });
@@ -145,19 +215,34 @@ async function loadHomePage() {
     await loadPopularArtists();
 }
 
+// Список жанров для разнообразия
+const genresList = [
+    'Электро', 'Хаус', 'Техно', 'Дабстеп', 
+    'Инди', 'Поп', 'Рок', 'Альтернатива',
+    'Фанк', 'Соул', 'Джаз', 'Блюз',
+    'Кантри', 'Фолк', 'Трип-хоп', 'АМД'
+];
+
 async function loadRecommendations() {
-    await loadSectionTracks('Русский рэп', 'recTracks');
+    const query = `${genresList[Math.floor(Math.random() * 4)]} лучшие`;
+    lastRecommendationsQuery = query;
+    await loadSectionTracks(query, 'recTracks', '✨ Рекомендации для вас');
 }
 
 async function loadTrendings() {
-    await loadSectionTracks('Рэп', 'trendTracks');
+    const query = `${genresList[Math.floor(Math.random() * genresList.length)]} топ`;
+    lastTrendingsQuery = query;
+    await loadSectionTracks(query, 'trendTracks', '🔥 Сейчас в тренде');
 }
 
 async function loadPopularArtists() {
-    await loadSectionTracks('Электро', 'artistTracks');
+    const genres = ['Синтпоп', 'Психоделический рок', 'Минимализм', 'Амбиэнт', 'Пост-рок', 'Экспериментальный'];
+    const query = genres[Math.floor(Math.random() * genres.length)];
+    lastPopularArtistsQuery = query;
+    await loadSectionTracks(query, 'artistTracks', '🎤 Популярные артисты');
 }
 
-async function loadSectionTracks(query, elementId) {
+async function loadSectionTracks(query, elementId, title = '') {
     try {
         const res = await fetch(`http://127.0.0.1:8000/search?q=${encodeURIComponent(query)}`);
         const data = await res.json();
@@ -340,7 +425,7 @@ function showTrackMenu(track, menuBtn) {
         
         // Перерендериваем сетку
         if (currentView === 'home') renderGrid(allTracks, 'Элементы');
-        else if (currentView === 'favs') renderGrid(favorites, 'Твоё Любимое');
+        else if (currentView === 'favs') renderGrid(favorites, 'Избранное');
         menu.remove();
     };
     
@@ -356,14 +441,6 @@ function showTrackMenu(track, menuBtn) {
 }
 
 function showTrackInfo(track) {
-    // Получаем длительность из audio элемента если трек играет
-    let duration = "неизвестно";
-    if (audio.src && (allTracks[currentTrackIndex]?.sc_url === track.sc_url)) {
-        const mins = Math.floor(audio.duration / 60);
-        const secs = Math.floor(audio.duration % 60);
-        duration = mins + ":" + (secs < 10 ? "0" : "") + secs;
-    }
-    
     const modal = document.createElement('div');
     modal.className = 'track-modal';
     modal.innerHTML = `
@@ -374,14 +451,27 @@ function showTrackInfo(track) {
             <div class="modal-info">
                 <h2>${track.title}</h2>
                 <p class="modal-artist">${track.artist}</p>
-                <div class="modal-meta">
-                    <div class="meta-item">
-                        <span class="meta-label">Длительность</span>
-                        <span class="meta-value">${duration}</span>
+                
+                <!-- СИНХРОНИЗИРОВАННЫЙ ПЛЕЕР -->
+                <div class="modal-player">
+                    <div class="modal-controls">
+                        <button class="modal-btn-prev" id="modalPrevBtn">
+                            <i class="ri-skip-back-fill"></i>
+                        </button>
+                        <button class="modal-play-btn" id="modalPlayBtn">
+                            <i class="ri-play-fill"></i>
+                        </button>
+                        <button class="modal-btn-next" id="modalNextBtn">
+                            <i class="ri-skip-forward-fill"></i>
+                        </button>
                     </div>
-                    <div class="meta-item">
-                        <span class="meta-label">URL</span>
-                        <span class="meta-value url-value">${track.sc_url}</span>
+                    
+                    <div class="modal-progress-container">
+                        <span class="modal-current-time">0:00</span>
+                        <div class="modal-progress-bar">
+                            <div class="modal-progress-fill"></div>
+                        </div>
+                        <span class="modal-total-time">0:00</span>
                     </div>
                 </div>
             </div>
@@ -390,8 +480,103 @@ function showTrackInfo(track) {
     
     document.body.appendChild(modal);
     
+    // Закрытие модального окна
     modal.querySelector('.modal-close').onclick = () => modal.remove();
     modal.querySelector('.modal-backdrop').onclick = () => modal.remove();
+    
+    // Элементы управления в модале
+    const modalPlayBtn = modal.querySelector('#modalPlayBtn');
+    const modalPrevBtn = modal.querySelector('#modalPrevBtn');
+    const modalNextBtn = modal.querySelector('#modalNextBtn');
+    const modalProgressBar = modal.querySelector('.modal-progress-bar');
+    const modalProgressFill = modal.querySelector('.modal-progress-fill');
+    const modalCurrentTime = modal.querySelector('.modal-current-time');
+    const modalTotalTime = modal.querySelector('.modal-total-time');
+    
+    // Синхронизация с основным плеером
+    const updateModalUI = () => {
+        // Обновляем кнопку play/pause
+        if (isPlaying) {
+            modalPlayBtn.innerHTML = '<i class="ri-pause-fill"></i>';
+        } else {
+            modalPlayBtn.innerHTML = '<i class="ri-play-fill"></i>';
+        }
+        
+        // Обновляем прогресс-бар
+        if (audio.duration) {
+            const percent = (audio.currentTime / audio.duration) * 100;
+            modalProgressFill.style.width = percent + '%';
+            
+            // Время
+            const currentMins = Math.floor(audio.currentTime / 60);
+            const currentSecs = Math.floor(audio.currentTime % 60);
+            modalCurrentTime.innerText = currentMins + ':' + (currentSecs < 10 ? '0' : '') + currentSecs;
+            
+            const totalMins = Math.floor(audio.duration / 60);
+            const totalSecs = Math.floor(audio.duration % 60);
+            modalTotalTime.innerText = totalMins + ':' + (totalSecs < 10 ? '0' : '') + totalSecs;
+        }
+    };
+    
+    // Play/Pause кнопка (используем основной плеер)
+    modalPlayBtn.onclick = () => {
+        playBtn.click();
+        updateModalUI();
+    };
+    
+    // Кнопки Previous/Next
+    modalPrevBtn.onclick = () => {
+        document.getElementById('prevBtn').click();
+        updateModalUI();
+    };
+    
+    modalNextBtn.onclick = () => {
+        document.getElementById('nextBtn').click();
+        updateModalUI();
+    };
+    
+    // Клик на прогресс-бар для перемотки
+    modalProgressBar.onclick = (e) => {
+        const rect = modalProgressBar.getBoundingClientRect();
+        const percent = (e.clientX - rect.left) / rect.width;
+        audio.currentTime = percent * audio.duration;
+    };
+    
+    // Сохраняем начальный трек
+    let lastModalTrackUrl = track.sc_url;
+    const modalCover = modal.querySelector('.modal-cover img');
+    const modalTitle = modal.querySelector('.modal-info h2');
+    const modalArtist = modal.querySelector('.modal-artist');
+    
+    // Обновляем информацию о треке в модале, если он изменился
+    const updateTrackInfo = () => {
+        if (currentTrackUrl !== lastModalTrackUrl) {
+            // Трек изменился, ищем новый трек
+            let newTrack = allTracks.find(t => t.sc_url === currentTrackUrl);
+            if (!newTrack) newTrack = favorites.find(t => t.sc_url === currentTrackUrl);
+            if (!newTrack) newTrack = lastSearchTracks.find(t => t.sc_url === currentTrackUrl);
+            
+            if (newTrack) {
+                lastModalTrackUrl = currentTrackUrl;
+                modalCover.src = newTrack.cover;
+                modalTitle.innerText = newTrack.title;
+                modalArtist.innerText = newTrack.artist;
+            }
+        }
+    };
+    
+    // Обновляем UI каждый раз при изменении времени основного плеера
+    const updateInterval = setInterval(() => {
+        if (!document.body.contains(modal)) {
+            clearInterval(updateInterval);
+        } else {
+            updateModalUI();
+            updateTrackInfo();
+        }
+    }, 100);
+    
+    // Начальное обновление
+    updateModalUI();
 }
 
 async function playTrack(track) {
@@ -531,7 +716,7 @@ function showUndoNotification(track) {
             // Перерендериваем
             if (currentView === 'favs') {
                 allTracks = [...favorites];
-                renderGrid(favorites, "Твоё Любимое");
+                renderGrid(favorites, "Избранное");
             }
             
             lastDeletedTrack = null;
@@ -590,7 +775,7 @@ document.getElementById('navFavs').onclick = () => {
     showSearchResults();
     allTracks = [...favorites]; // Меняем allTracks на избранное
     currentTrackIndex = -1; // Сбрасываем индекс
-    renderGrid(favorites, "Твоё Любимое");
+    renderGrid(favorites, "Избранное");
 };
 
 // СКАЧИВАНИЕ
@@ -606,6 +791,13 @@ document.getElementById('downloadBtn').onclick = () => {
 searchInput.onkeypress = (e) => { if (e.key === 'Enter') searchMusic(searchInput.value); };
 searchInputHero.onkeypress = (e) => { if (e.key === 'Enter') searchMusic(searchInputHero.value); };
 
+// Клик на исполнителя в плеере
+playerArtist.onclick = () => {
+    if (playerArtist.innerText && playerArtist.innerText !== '...') {
+        searchMusic(playerArtist.innerText);
+    }
+};
+
 // КАТЕГОРИИ
 document.getElementById('catTrending').onclick = () => {
     searchMusic('Рэп');
@@ -618,7 +810,7 @@ document.getElementById('catFavorites').onclick = () => {
     showSearchResults();
     allTracks = [...favorites];
     currentTrackIndex = -1;
-    renderGrid(favorites, "Твоё Любимое");
+    renderGrid(favorites, "Избранное");
 };
 
 document.getElementById('catPopular').onclick = () => {
@@ -688,7 +880,7 @@ function setViewMode(mode) {
     if (currentView === 'home') {
         renderGrid(lastSearchTracks, "Результаты");
     } else if (currentView === 'favs') {
-        renderGrid(favorites, "Твоё Любимое");
+        renderGrid(favorites, "Избранное");
     }
 }
 
