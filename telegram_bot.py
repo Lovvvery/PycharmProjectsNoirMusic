@@ -2,17 +2,13 @@ import telebot
 from telebot import types
 import os
 from dotenv import load_dotenv
-
-# Загрузка переменных окружения
 load_dotenv()
 
-# Получение токена из переменных окружения
 BOT_TOKEN = os.getenv('TELEGRAM_BOT_TOKEN')
 
 if not BOT_TOKEN:
     raise ValueError("TELEGRAM_BOT_TOKEN не найден в переменных окружения. Создайте файл .env и добавьте: TELEGRAM_BOT_TOKEN=ваш_токен")
 
-# Инициализация бота
 bot = telebot.TeleBot(BOT_TOKEN)
 
 @bot.message_handler(commands=['start'])
@@ -22,7 +18,7 @@ def send_welcome(message):
     keyboard = types.InlineKeyboardMarkup()
     app_button = types.InlineKeyboardButton(
         text="🎵 Открыть SonicWave",
-        web_app=types.WebAppInfo(url="https://your-domain.com/index.html")
+        web_app=types.WebAppInfo(url="https://floppy-boxes-report.loca.lt/index.html")
     )
     keyboard.add(app_button)
     
@@ -114,12 +110,11 @@ def echo_all(message):
 
 Или нажмите кнопку "🎵 Открыть SonicWave" для запуска музыкального плеера.
 """
-    
-    # Создаем клавиатуру с кнопкой для запуска Mini App
+
     keyboard = types.InlineKeyboardMarkup()
     app_button = types.InlineKeyboardButton(
         text="🎵 Открыть SonicWave",
-        web_app=types.WebAppInfo(url="https://your-domain.com/index.html")
+        web_app=types.WebAppInfo(url="https://floppy-boxes-report.loca.lt/index.html")
     )
     keyboard.add(app_button)
     

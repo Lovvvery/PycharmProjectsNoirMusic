@@ -1,6 +1,8 @@
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
 import yt_dlp
 import asyncio
 import uvicorn
@@ -22,6 +24,7 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        "https://thin-carrots-strive.loca.lt/",
         "http://127.0.0.1:5500", 
         "http://localhost:5500",
         "http://127.0.0.1:8000",
@@ -34,6 +37,21 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# 2. СЕРВИНГ СТАТИКИ — теперь фронт будет доступен по корню
+app.mount("/static", StaticFiles(directory="."), name="static")
+
+# 3. МАРШРУТ ДЛЯ ОТДАЧИ index.html
+@app.get("/index.html", response_class=HTMLResponse)
+async def serve_index():
+    with open("index.html", "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
+
+# 4. МАРШРУТ ДЛЯ ОТДАЧИ index.html ПО КОРНЮ
+@app.get("/index", response_class=HTMLResponse)
+async def serve_index_root():
+    with open("index.html", "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
 
 # Настройки для поиска через yt-dlp
 OPTS = {
@@ -85,6 +103,24 @@ async def search(q: str):
 async def root():
     return {"status": "ok", "message": "SonicWave Server is running", "version": "1.0"}
 
+# 5. МАРШРУТ ДЛЯ ОТДАЧИ index.html ПО КОРНЮ
+@app.get("/", response_class=HTMLResponse)
+async def serve_index_root():
+    with open("index.html", "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
+
+# 3. МАРШРУТ ДЛЯ ОТДАЧИ index.html
+@app.get("/index.html", response_class=HTMLResponse)
+async def serve_index():
+    with open("index.html", "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
+
+# 4. МАРШРУТ ДЛЯ ОТДАЧИ index.html ПО КОРНЮ
+@app.get("/index", response_class=HTMLResponse)
+async def serve_index_root():
+    with open("index.html", "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
+
 # МАРШРУТ ДЛЯ ПОЛУЧЕНИЯ ССЫЛКИ НА АУДИОПОТОК
 @app.get("/get_url")
 async def get_url(url: str):
@@ -110,5 +146,10 @@ async def get_url(url: str):
 
 # ЗАПУСК
 if __name__ == "__main__":
-    # Запускаем на 8000 порту
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(
+        "server:app",
+        host="127.0.0.1",
+        port=8000,
+        reload=True,
+        log_level="info"
+    )
