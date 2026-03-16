@@ -75,6 +75,7 @@ let favorites = JSON.parse(localStorage.getItem('noir_favs')) || [];
 let currentView = 'home';
 let viewMode = localStorage.getItem('noir_view_mode') || 'grid';
 let isShuffleOn = JSON.parse(localStorage.getItem('noir_shuffle')) || false;
+let repeatMode = localStorage.getItem('noir_repeat') || 'off'; // 'off', 'all', 'one'
 let currentTrackUrl = null;
 let lastDeletedTrack = null;
 
@@ -645,7 +646,7 @@ likeBtn.onclick = () => {
     updateLikeIcon(track.sc_url);
     if (currentView === 'favs') {
         allTracks = [...favorites]; 
-        renderGrid(favorites, "Твоё Любимое");
+        renderGrid(favorites, "Моя музыка");
     }
 };
 
@@ -795,6 +796,12 @@ progressBar.onclick = (e) => {
 };
 
 audio.onended = () => {
+    if (repeatMode === 'one') {
+        audio.currentTime = 0;
+        audio.play();
+        return;
+    }
+    
     if (isShuffleOn) {
         const randomIndex = Math.floor(Math.random() * allTracks.length);
         currentTrackIndex = randomIndex;
@@ -802,6 +809,9 @@ audio.onended = () => {
     } else {
         if (currentTrackIndex < allTracks.length - 1) {
             currentTrackIndex++;
+            playTrack(allTracks[currentTrackIndex]);
+        } else if (repeatMode === 'all') {
+            currentTrackIndex = 0;
             playTrack(allTracks[currentTrackIndex]);
         }
     }
@@ -839,10 +849,39 @@ function updateShuffleButton() {
     }
 }
 
+function updateRepeatButton() {
+    const repeatBtn = document.getElementById('repeatBtn');
+    const repeatBadge = document.getElementById('repeatBadge');
+    repeatBtn.classList.remove('repeat-one');
+    
+    if (repeatMode === 'off') {
+        repeatBtn.classList.remove('active');
+        repeatBadge.style.display = 'none';
+    } else if (repeatMode === 'all') {
+        repeatBtn.classList.add('active');
+        repeatBadge.style.display = 'none';
+    } else if (repeatMode === 'one') {
+        repeatBtn.classList.add('active', 'repeat-one');
+        repeatBadge.style.display = 'flex';
+    }
+}
+
 document.getElementById('shuffleBtn').onclick = () => {
     isShuffleOn = !isShuffleOn;
     localStorage.setItem('noir_shuffle', isShuffleOn);
     updateShuffleButton();
+};
+
+document.getElementById('repeatBtn').onclick = () => {
+    if (repeatMode === 'off') {
+        repeatMode = 'all';
+    } else if (repeatMode === 'all') {
+        repeatMode = 'one';
+    } else {
+        repeatMode = 'off';
+    }
+    localStorage.setItem('noir_repeat', repeatMode);
+    updateRepeatButton();
 };
  
 document.getElementById('gridViewBtn').onclick = () => setViewMode('grid');

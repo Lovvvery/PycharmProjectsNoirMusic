@@ -81,7 +81,7 @@ async def search(q: str):
             try:
                 # Ищем только в SoundCloud для скорости
                 logger.info(f"Извлечение данных для: {q}")
-                t_data = ydl.extract_info(f"scsearch200Р:{q}", download=False)
+                t_data = ydl.extract_info(f"scsearch200:{q}", download=False)
                 tracks = []
                 for e in t_data.get('entries', []):
                     if e and e.get('title') and e.get('url'):
