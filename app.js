@@ -75,7 +75,7 @@ let favorites = JSON.parse(localStorage.getItem('noir_favs')) || [];
 let currentView = 'home';
 let viewMode = localStorage.getItem('noir_view_mode') || 'grid';
 let isShuffleOn = JSON.parse(localStorage.getItem('noir_shuffle')) || false;
-let repeatMode = localStorage.getItem('noir_repeat') || 'off'; // 'off', 'all', 'one'
+let repeatMode = localStorage.getItem('noir_repeat') || 'off'; 
 let currentTrackUrl = null;
 let lastDeletedTrack = null;
 
@@ -227,10 +227,10 @@ async function loadHomePage() {
 }
 
 const genresList = [
-    'Электро', 'Хаус', 'Техно', 'Дабстеп', 
-    'Инди', 'Поп', 'Рок', 'Альтернатива',
-    'Фанк', 'Соул', 'Джаз', 'Блюз',
-    'Кантри', 'Фолк', 'Трип-хоп', 'АМД'
+    'Рэп', 'Трэп', 'Рок', 'Попрок',
+    'Хип-хоп', 'Метал', 'Поп', 'Инди',
+    'Электро', 'Дабстеп', 'Фанк', 'Соул',
+    'Джаз', 'Блюз', 'Кантри', 'Фолк'
 ];
 
 async function loadRecommendations() {
@@ -323,7 +323,6 @@ function renderGrid(tracks, title) {
         card.className = 'track-card';
         
         if (viewMode === 'list') {
-            // Режим списка
             card.innerHTML = `
                 <img src="${t.cover}">
                 <div>
@@ -737,6 +736,7 @@ document.getElementById('navFavs').onclick = () => {
     currentTrackIndex = -1; 
     renderGrid(favorites, "Избранное");
 };
+
 
 document.getElementById('downloadBtn').onclick = () => {
     if (!audio.src) return;

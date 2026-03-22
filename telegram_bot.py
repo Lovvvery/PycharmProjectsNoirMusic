@@ -14,7 +14,6 @@ bot = telebot.TeleBot(BOT_TOKEN)
 @bot.message_handler(commands=['start'])
 def send_welcome(message):
     """Обработчик команды /start"""
-    # Создаем клавиатуру с кнопкой для запуска Mini App
     keyboard = types.InlineKeyboardMarkup()
     app_button = types.InlineKeyboardButton(
         text="🎵 Открыть SonicWave",

@@ -20,7 +20,6 @@ body {
     overflow: hidden;
 }
 
-/* ЗАГОЛОВКИ */
 h1, h2, h3, h4, h5, h6 {
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
     font-weight: 700;
@@ -34,7 +33,6 @@ h4 { font-size: 18px; font-weight: 600; }
 h5 { font-size: 16px; font-weight: 600; }
 h6 { font-size: 14px; font-weight: 600; }
 
-/* ЭЛЕМЕНТЫ ИНТЕРФЕЙСА */
 button {
     border: none;
     cursor: pointer;
@@ -55,7 +53,6 @@ input, textarea {
 input::placeholder { color: #666; }
 input:focus { border-color: var(--accent); }
 
-/* ПОЛЗУНКИ */
 input[type="range"] {
     width: 100%;
     height: 4px;
@@ -68,7 +65,6 @@ input[type="range"] {
     margin: 0;
 }
 
-/* Webkit браузеры (Chrome, Safari, Edge) */
 input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
@@ -94,7 +90,6 @@ input[type="range"]::-webkit-slider-runnable-track {
     border-radius: 4px;
 }
 
-/* Firefox */
 input[type="range"]::-moz-range-thumb {
     width: 16px;
     height: 16px;
@@ -123,7 +118,6 @@ input[type="range"]::-moz-range-progress {
     border-radius: 4px;
 }
 
-/* Volume slider специально */
 .vol-slider {
     width: 120px !important;
     height: 4px !important;
@@ -131,7 +125,6 @@ input[type="range"]::-moz-range-progress {
     padding: 6px 0 !important;
 }
 
-/* Webkit для vol-slider */
 .vol-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
@@ -157,7 +150,6 @@ input[type="range"]::-moz-range-progress {
     border-radius: 4px;
 }
 
-/* Firefox для vol-slider */
 .vol-slider::-moz-range-thumb {
     width: 14px;
     height: 14px;
@@ -189,7 +181,6 @@ input[type="range"]::-moz-range-progress {
 
 .app-wrapper { display: flex; height: 100vh; padding-bottom: 100px; }
 
-/* Боковое меню */
 .side-nav {
     width: 240px; background: #000; padding: 40px;
     border-right: 1px solid var(--glass);
@@ -198,7 +189,6 @@ input[type="range"]::-moz-range-progress {
 .nav-links li { list-style: none; padding: 15px 0; color: #666; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 10px; }
 .nav-links li:hover, .nav-links li.active { color: #fff; }
 
-/* Контент */
 .main-stage { flex: 1; padding: 30px; overflow-y: auto; }
 .search-box {
     background: var(--glass); padding: 12px 20px; border-radius: 30px;
@@ -228,7 +218,6 @@ input[type="range"]::-moz-range-progress {
 .track-artist { cursor: pointer; transition: 0.2s; display: inline-block; width: fit-content; }
 .track-artist:hover { color: var(--accent); }
 
-/* РЕЖИМ СПИСКА */
 .music-list .track-card {
     padding: 12px 20px; display: flex; align-items: center; gap: 15px; transform: none;
     border-radius: 8px;
@@ -247,7 +236,6 @@ input[type="range"]::-moz-range-progress {
 
 .music-list .track-menu-btn { position: static; opacity: 1; }
 
-/* Плеер */
 .player-bar {
     position: fixed; bottom: 0; width: 100%; height: 100px;
     background: #0a0a0a; border-top: 1px solid var(--glass);
@@ -289,15 +277,13 @@ input[type="range"]::-moz-range-progress {
 .icon-btn:hover { color: #fff; }
 .icon-btn.active { color: var(--accent); }
 
-/* Состояния кнопки повтора */
 #repeatBtn.repeat-one { color: var(--accent); }
 #repeatBtn.repeat-one i { transform: rotate(180deg); }
 
-/* Бейдж для режима повтора одного трека */
 .repeat-badge {
     position: absolute;
-    top: -5px;
-    right: -5px;
+    top: 2px;
+    right: 2px;
     background: var(--accent);
     color: white;
     font-size: 10px;
@@ -312,7 +298,6 @@ input[type="range"]::-moz-range-progress {
     box-shadow: 0 2px 4px rgba(0,0,0,0.3);
 }
 
-/* ИСПОЛНИТЕЛЬ В ПЛЕЕРЕ */
 #playerArtist {
     cursor: pointer;
     transition: all 0.2s ease;
@@ -322,7 +307,6 @@ input[type="range"]::-moz-range-progress {
     color: var(--accent) !important;
 }
 
-/* ПЕРЕКЛЮЧАТЕЛЬ ВИДОВ */
 .view-switcher {
     display: flex; gap: 8px;
 }
@@ -331,31 +315,31 @@ input[type="range"]::-moz-range-progress {
     background: var(--glass); border: 1px solid transparent; color: #666;
     padding: 8px 12px; border-radius: 8px; cursor: pointer; transition: 0.2s;
     font-size: 18px; display: flex; align-items: center; justify-content: center;
-    touch-action: manipulation; /* Для лучшего touch-взаимодействия */
+    touch-action: manipulation; 
 }
 
 .view-btn:hover { color: #fff; border-color: var(--accent); }
 .view-btn.active { background: rgba(255, 45, 85, 0.2); color: var(--accent); border-color: var(--accent); }
 
-/* Мобильные стили */
 @media (max-width: 768px) {
     :root {
         --accent: #ff2d55;
         --bg: #050505;
         --glass: rgba(255, 255, 255, 0.08);
         --text: #ffffff;
+        --nav-height: 60px;
+        --player-height: 120px;
     }
     
-    /* Основной макет */
     .app-wrapper {
         flex-direction: column;
         height: 100vh;
-        padding-bottom: 120px; /* Увеличиваем для мобильного плеера */
+        padding-bottom: var(--player-height);
     }
     
     .side-nav {
         width: 100%;
-        height: 60px;
+        height: var(--nav-height);
         padding: 0 20px;
         border-right: none;
         border-bottom: 1px solid var(--glass);
@@ -366,11 +350,16 @@ input[type="range"]::-moz-range-progress {
         top: 0;
         left: 0;
         z-index: 1000;
+        background: #000;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
     }
     
     .brand {
         font-size: 20px;
         margin-bottom: 0;
+        font-weight: 800;
+        letter-spacing: -0.5px;
     }
     
     .nav-links {
@@ -382,87 +371,691 @@ input[type="range"]::-moz-range-progress {
     .nav-links li {
         padding: 10px 15px;
         font-size: 14px;
+        border-radius: 12px;
+        transition: all 0.2s ease;
     }
     
-    /* Контент */
+    .nav-links li:hover, .nav-links li.active {
+        background: rgba(255, 45, 85, 0.15);
+        color: #fff;
+    }
+    
     .main-stage {
-        padding: 80px 20px 20px 20px; /* Учитываем фиксированное меню */
+        padding: calc(var(--nav-height) + 20px) 20px 20px 20px;
         overflow-y: auto;
-        height: calc(100vh - 180px); /* Вычитаем высоту меню и плеера */
+        height: calc(100vh - var(--nav-height) - var(--player-height));
+        -webkit-overflow-scrolling: touch;
     }
     
-    /* Поисковые поля */
     .search-box {
         width: 100%;
         padding: 12px 16px;
         border-radius: 25px;
         margin-bottom: 20px;
+        background: var(--glass);
+        border: 1px solid transparent;
+        transition: all 0.3s ease;
+    }
+    
+    .search-box:focus-within {
+        border-color: var(--accent);
+        background: rgba(255,255,255,0.12);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 20px rgba(255, 45, 85, 0.1);
     }
     
     .search-hero {
         max-width: 100%;
         margin: 0 auto 30px auto;
         padding: 15px 20px;
+        background: linear-gradient(135deg, rgba(255, 45, 85, 0.15), rgba(255, 45, 85, 0.05));
+        border: 1px solid rgba(255, 45, 85, 0.3);
+        border-radius: 25px;
     }
     
-    /* Герой секция */
     .hero-section {
-        padding: 40px 20px;
+        padding: 30px 20px;
         margin-bottom: 30px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, rgba(255, 45, 85, 0.15), rgba(255, 45, 85, 0.05));
+        border: 1px solid rgba(255, 45, 85, 0.3);
     }
     
     .hero-section h1 {
-        font-size: 32px;
-        margin-bottom: 10px;
+        font-size: 28px;
+        margin-bottom: 8px;
+        letter-spacing: -0.5px;
+        background: linear-gradient(135deg, #fff, var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
     }
     
     .hero-section p {
-        font-size: 16px;
+        font-size: 14px;
+        color: #888;
         margin-bottom: 20px;
     }
     
-    /* Категории */
     .categories-grid {
+        display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 12px;
+        margin-bottom: 30px;
     }
     
     .category-card {
-        padding: 20px 15px;
+        padding: 18px 15px;
         font-size: 14px;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent);
+        background: rgba(255,255,255,0.1);
     }
     
     .category-card i {
         font-size: 24px;
+        margin-bottom: 8px;
     }
     
-    /* Секции контента */
     .content-sections {
         gap: 30px;
     }
     
     .section-header {
         margin-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
     }
     
     .section-header h3 {
         font-size: 18px;
+        margin: 0;
+    }
+    
+    .view-all {
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 15px;
+        background: rgba(255, 45, 85, 0.15);
+        border: 1px solid rgba(255, 45, 85, 0.3);
+        transition: all 0.2s ease;
+    }
+    
+    .view-all:hover {
+        background: rgba(255, 45, 85, 0.25);
+        transform: translateY(-1px);
     }
     
     .section-tracks {
+        display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 12px;
     }
     
-    /* Сетка треков */
     .music-grid {
+        display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 12px;
     }
     
     .music-list .track-card {
-        padding: 10px 15px;
+        padding: 12px 15px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: all 0.2s ease;
+    }
+    
+    .music-list .track-card:hover {
+        background: rgba(255,255,255,0.08);
+        transform: translateX(5px);
+    }
+    
+    .music-list .track-card img {
+        width: 45px;
+        height: 45px;
         border-radius: 8px;
+        flex-shrink: 0;
+    }
+    
+    .track-card {
+        padding: 12px;
+        border-radius: 12px;
+        margin-bottom: 8px;
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+    }
+    
+    .track-card:hover {
+        background: rgba(255,255,255,0.08);
+        border-color: rgba(255, 45, 85, 0.3);
+        transform: translateY(-2px);
+    }
+    
+    .track-card.now-playing {
+        background: rgba(255, 45, 85, 0.15);
+        border-color: var(--accent);
+        box-shadow: 0 0 15px rgba(255, 45, 85, 0.2);
+    }
+    
+    .track-card img {
+        border-radius: 10px;
+        margin-bottom: 8px;
+        transition: transform 0.3s ease;
+    }
+    
+    .track-card:hover img {
+        transform: scale(1.05);
+    }
+    
+    .track-card h3 {
+        font-size: 13px;
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .track-card p {
+        font-size: 11px;
+        color: #888;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .track-artist {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: #888;
+    }
+    
+    .track-artist:hover {
+        color: var(--accent);
+    }
+    
+    .player-bar {
+        height: var(--player-height);
+        padding: 15px 20px;
+        flex-direction: column;
+        gap: 10px;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        z-index: 1000;
+        background: #0a0a0a;
+        border-top: 1px solid var(--glass);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+    }
+    
+    .track-detail {
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .cover-art {
+        width: 55px;
+        height: 55px;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-right: 0;
+        flex-shrink: 0;
+        border: 2px solid rgba(255, 45, 85, 0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .cover-art:hover {
+        border-color: var(--accent);
+        transform: scale(1.05);
+    }
+    
+    .track-detail > div {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    
+    .player-title {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .player-artist {
+        font-size: 12px;
+        color: #888;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .player-artist:hover {
+        color: var(--accent);
+    }
+    
+    .icon-btn {
+        font-size: 20px;
+        padding: 10px;
+        border-radius: 12px;
+        transition: all 0.2s ease;
+        color: #888;
+    }
+    
+    .icon-btn:hover {
+        color: #fff;
+        background: rgba(255,255,255,0.08);
+    }
+    
+    .icon-btn.active {
+        color: var(--accent);
+        background: rgba(255, 45, 85, 0.15);
+    }
+    
+    .controls-wrapper {
+        width: 100%;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .controls-wrapper > div {
+        width: 100%;
+        justify-content: center;
+        gap: 15px;
+    }
+    
+    .play-trigger {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), #ff5580);
+        color: white;
+        box-shadow: 0 6px 20px rgba(255, 45, 85, 0.4);
+        transition: all 0.2s ease;
+    }
+    
+    .play-trigger:hover {
+        transform: scale(1.1);
+        box-shadow: 0 8px 25px rgba(255, 45, 85, 0.5);
+    }
+    
+    .progress-area {
+        width: 100%;
+        gap: 10px;
+        align-items: center;
+    }
+    
+    .progress-bar {
+        flex: 1;
+        height: 6px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 3px;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        transition: height 0.2s ease;
+    }
+    
+    .progress-bar:hover {
+        height: 8px;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), #ff5580);
+        border-radius: 3px;
+        width: 0%;
+        transition: width 0.05s linear;
+        box-shadow: 0 0 8px rgba(255, 45, 85, 0.4);
+    }
+    
+    .vol-slider {
+        width: 120px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 6px 0;
+        border-radius: 4px;
+    }
+    
+    .vol-slider::-webkit-slider-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), #ff5580);
+        box-shadow: 0 0 10px rgba(255, 45, 85, 0.6);
+        border: none;
+        margin-top: -6px;
+    }
+    
+    .vol-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+        box-shadow: 0 0 15px rgba(255, 45, 85, 0.8);
+    }
+    
+    .view-switcher {
+        display: flex;
+        gap: 8px;
+    }
+    
+    .view-btn {
+        background: var(--glass);
+        border: 1px solid transparent;
+        color: #888;
+        padding: 8px 12px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .view-btn:hover {
+        color: #fff;
+        border-color: var(--accent);
+        background: rgba(255,255,255,0.1);
+    }
+    
+    .view-btn.active {
+        background: rgba(255, 45, 85, 0.2);
+        color: var(--accent);
+        border-color: var(--accent);
+    }
+    
+    .modal-content {
+        padding: 25px;
+        width: 95%;
+        max-width: 400px;
+        border-radius: 16px;
+        background: #1a1a1a;
+        border: 1px solid rgba(255, 45, 85, 0.3);
+    }
+    
+    .modal-cover {
+        width: 160px;
+        height: 160px;
+        margin-bottom: 20px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 45, 85, 0.3);
+    }
+    
+    .modal-info h2 {
+        font-size: 18px;
+        margin-bottom: 6px;
+        color: #fff;
+        word-wrap: break-word;
+    }
+    
+    .modal-artist {
+        font-size: 12px;
+        color: #888;
+        margin-bottom: 20px;
+    }
+    
+    .modal-player {
+        padding: 20px;
+        gap: 15px;
+        background: linear-gradient(135deg, rgba(255, 45, 85, 0.15), rgba(255, 45, 85, 0.05));
+        border: 1px solid rgba(255, 45, 85, 0.3);
+        border-radius: 12px;
+    }
+    
+    .modal-controls {
+        gap: 20px;
+    }
+    
+    .modal-btn-prev, .modal-btn-next {
+        width: 45px;
+        height: 45px;
+        font-size: 18px;
+        border-radius: 50%;
+        background: rgba(255, 45, 85, 0.2);
+        border: 1px solid rgba(255, 45, 85, 0.4);
+    }
+    
+    .modal-play-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), #ff5580);
+        box-shadow: 0 8px 24px rgba(255, 45, 85, 0.5);
+    }
+    
+    .modal-progress-container {
+        gap: 10px;
+    }
+    
+    .modal-current-time, .modal-total-time {
+        font-size: 12px;
+        min-width: 35px;
+    }
+    
+    .modal-progress-bar {
+        height: 4px;
+    }
+    
+    .modal-progress-fill {
+        height: 4px;
+    }
+    
+    .undo-notification {
+        bottom: calc(var(--player-height) + 20px);
+        left: 50%;
+        transform: translateX(-50%) translateY(200px);
+        padding: 12px 20px;
+        border-radius: 25px;
+        font-size: 13px;
+        background: linear-gradient(135deg, rgba(255, 45, 85, 0.95), rgba(255, 45, 85, 0.85));
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 12px 40px rgba(255, 45, 85, 0.4);
+    }
+    
+    .undo-notification.show {
+        transform: translateX(-50%) translateY(0);
+    }
+    
+    .undo-notification button {
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        background: white;
+        color: var(--accent);
+        font-weight: 700;
+        box-shadow: 0 4px 15px rgba(255, 45, 85, 0.3);
+    }
+    
+    .side-nav .brand {
+        display: block;
+    }
+    
+    .categories-section {
+        margin-bottom: 25px;
+    }
+    
+    .content-sections {
+        margin-bottom: 25px;
+    }
+    
+    .track-menu-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--accent);
+        font-size: 20px;
+        cursor: pointer;
+        opacity: 0.8;
+        transition: all 0.2s ease;
+        padding: 6px 8px;
+        border-radius: 8px;
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+    }
+    
+    .track-card:hover .track-menu-btn {
+        opacity: 1;
+        transform: scale(1.1);
+        background: rgba(0, 0, 0, 0.7);
+    }
+    
+    .track-menu-btn:hover {
+        color: #fff;
+        border-color: var(--accent);
+    }
+    
+    .track-context-menu {
+        min-width: 140px;
+        border-radius: 12px;
+        background: #1a1a1a;
+        border: 1px solid rgba(255, 45, 85, 0.3);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    
+    .menu-item {
+        padding: 12px 15px;
+        font-size: 13px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .menu-item:last-child {
+        border-bottom: none;
+    }
+    
+    .menu-item:hover {
+        background: rgba(255, 45, 85, 0.15);
+        color: var(--accent);
+    }
+}
+
+@media (max-width: 480px) {
+    :root {
+        --nav-height: 55px;
+        --player-height: 130px;
+    }
+    
+    .side-nav {
+        height: var(--nav-height);
+        padding: 0 15px;
+    }
+    
+    .brand {
+        font-size: 18px;
+    }
+    
+    .nav-links {
+        gap: 15px;
+    }
+    
+    .nav-links li {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+    
+    .main-stage {
+        padding: calc(var(--nav-height) + 15px) 15px 15px 15px;
+        height: calc(100vh - var(--nav-height) - var(--player-height));
+    }
+    
+    .search-box {
+        padding: 10px 14px;
+        border-radius: 22px;
+        margin-bottom: 15px;
+    }
+    
+    .search-hero {
+        padding: 12px 16px;
+        border-radius: 22px;
+    }
+    
+    .hero-section {
+        padding: 25px 15px;
+        margin-bottom: 25px;
+        border-radius: 16px;
+    }
+    
+    .hero-section h1 {
+        font-size: 24px;
+        margin-bottom: 6px;
+        letter-spacing: -0.3px;
+    }
+    
+    .hero-section p {
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
+    
+    .categories-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+    
+    .category-card {
+        padding: 15px;
+        font-size: 13px;
+        border-radius: 12px;
+    }
+    
+    .category-card i {
+        font-size: 20px;
+        margin-bottom: 6px;
+    }
+    
+    .content-sections {
+        gap: 25px;
+    }
+    
+    .section-header {
+        margin-bottom: 12px;
+    }
+    
+    .section-header h3 {
+        font-size: 16px;
+    }
+    
+    .view-all {
+        font-size: 12px;
+        padding: 5px 10px;
+        border-radius: 12px;
+    }
+    
+    .section-tracks {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .music-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .music-list .track-card {
+        padding: 10px 12px;
+        border-radius: 10px;
+        gap: 10px;
     }
     
     .music-list .track-card img {
@@ -472,52 +1065,56 @@ input[type="range"]::-moz-range-progress {
     }
     
     .track-card {
-        padding: 12px;
-        border-radius: 12px;
-        margin-bottom: 8px;
+        padding: 10px;
+        border-radius: 10px;
+        margin-bottom: 6px;
     }
     
     .track-card img {
         border-radius: 8px;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
+        transition: transform 0.3s ease;
+    }
+    
+    .track-card:hover img {
+        transform: scale(1.03);
     }
     
     .track-card h3 {
-        font-size: 13px;
-        margin-bottom: 4px;
+        font-size: 12px;
+        margin-bottom: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     
     .track-card p {
-        font-size: 11px;
+        font-size: 10px;
+        color: #888;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     
-    /* Плеер */
     .player-bar {
-        height: 120px;
-        padding: 15px 20px;
-        flex-direction: column;
-        gap: 10px;
-        position: fixed;
-        bottom: 0;
-        width: 100%;
-        z-index: 1000;
+        height: var(--player-height);
+        padding: 12px 15px;
+        gap: 8px;
     }
     
     .track-detail {
-        width: 100%;
-        justify-content: space-between;
-        align-items: center;
+        gap: 12px;
     }
     
     .cover-art {
         width: 50px;
         height: 50px;
-        margin-right: 12px;
+        border-radius: 8px;
+        border-width: 1.5px;
     }
     
     .track-detail > div {
-        flex: 1;
-        margin-right: 10px;
+        gap: 3px;
     }
     
     .player-title {
@@ -534,76 +1131,121 @@ input[type="range"]::-moz-range-progress {
     }
     
     .controls-wrapper {
-        width: 100%;
-        flex-direction: column;
         gap: 8px;
     }
     
     .controls-wrapper > div {
-        width: 100%;
-        justify-content: center;
+        gap: 12px;
+    }
+    
+    .play-trigger {
+        width: 45px;
+        height: 45px;
+        font-size: 18px;
+        box-shadow: 0 4px 16px rgba(255, 45, 85, 0.4);
+    }
+    
+    .play-trigger:hover {
+        transform: scale(1.08);
+        box-shadow: 0 6px 20px rgba(255, 45, 85, 0.5);
     }
     
     .progress-area {
-        width: 100%;
         gap: 8px;
     }
     
     .progress-bar {
-        flex: 1;
-        height: 4px;
+        height: 5px;
+    }
+    
+    .progress-bar:hover {
+        height: 6px;
     }
     
     .progress-fill {
-        height: 4px;
+        height: 5px;
     }
     
     .vol-slider {
         width: 100px;
+        height: 3px;
+        padding: 5px 0;
     }
     
-    /* Модальное окно */
+    .vol-slider::-webkit-slider-thumb {
+        width: 14px;
+        height: 14px;
+        margin-top: -5px;
+    }
+    
+    .vol-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.15);
+        box-shadow: 0 0 10px rgba(255, 45, 85, 0.7);
+    }
+    
+    .view-switcher {
+        gap: 6px;
+    }
+    
+    .view-btn {
+        padding: 6px 10px;
+        border-radius: 10px;
+        font-size: 16px;
+    }
+    
     .modal-content {
-        padding: 20px;
-        width: 95%;
-        max-width: 400px;
+        width: 98%;
+        max-width: 320px;
+        padding: 18px;
+        border-radius: 14px;
     }
     
     .modal-cover {
-        width: 150px;
-        height: 150px;
-        margin-bottom: 20px;
+        width: 140px;
+        height: 140px;
+        margin-bottom: 15px;
+        border-radius: 10px;
+        border-width: 2px;
     }
     
     .modal-info h2 {
-        font-size: 18px;
-        margin-bottom: 6px;
+        font-size: 16px;
+        margin-bottom: 5px;
     }
     
     .modal-artist {
-        font-size: 12px;
-        margin-bottom: 20px;
+        font-size: 11px;
+        margin-bottom: 15px;
     }
     
     .modal-player {
-        padding: 20px;
-        gap: 15px;
+        padding: 15px;
+        gap: 12px;
+        border-radius: 10px;
     }
     
     .modal-controls {
-        gap: 20px;
+        gap: 12px;
     }
     
     .modal-btn-prev, .modal-btn-next {
-        width: 40px;
-        height: 40px;
-        font-size: 18px;
+        width: 35px;
+        height: 35px;
+        font-size: 16px;
+        border-radius: 50%;
     }
     
     .modal-play-btn {
-        width: 60px;
-        height: 60px;
-        font-size: 24px;
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+        border-radius: 50%;
+        box-shadow: 0 6px 20px rgba(255, 45, 85, 0.4);
+    }
+    
+    .modal-play-btn:hover {
+        transform: scale(1.08);
+        box-shadow: 0 8px 24px rgba(255, 45, 85, 0.5);
     }
     
     .modal-progress-container {
@@ -612,7 +1254,7 @@ input[type="range"]::-moz-range-progress {
     
     .modal-current-time, .modal-total-time {
         font-size: 11px;
-        min-width: 35px;
+        min-width: 30px;
     }
     
     .modal-progress-bar {
@@ -623,134 +1265,48 @@ input[type="range"]::-moz-range-progress {
         height: 4px;
     }
     
-    /* Уведомления */
     .undo-notification {
-        bottom: 140px;
-        left: 50%;
-        transform: translateX(-50%) translateY(200px);
-        padding: 12px 20px;
-        border-radius: 25px;
-        font-size: 13px;
-    }
-    
-    .undo-notification.show {
-        transform: translateX(-50%) translateY(0);
+        bottom: calc(var(--player-height) + 15px);
+        padding: 10px 16px;
+        border-radius: 22px;
+        font-size: 12px;
     }
     
     .undo-notification button {
-        padding: 6px 15px;
-        border-radius: 15px;
+        padding: 5px 12px;
+        border-radius: 16px;
+        font-size: 11px;
+    }
+    
+    .track-menu-btn {
+        top: 6px;
+        right: 6px;
+        font-size: 18px;
+        padding: 5px 6px;
+        border-radius: 6px;
+    }
+    
+    .track-context-menu {
+        min-width: 120px;
+        border-radius: 10px;
+    }
+    
+    .menu-item {
+        padding: 10px 12px;
         font-size: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
     
-    /* Скрытие элементов на мобильных */
-    .side-nav .brand {
-        display: none;
+    .menu-item:last-child {
+        border-bottom: none;
     }
     
-    .categories-section {
-        margin-bottom: 20px;
-    }
-    
-    .content-sections {
-        margin-bottom: 20px;
+    .menu-item:hover {
+        background: rgba(255, 45, 85, 0.15);
+        color: var(--accent);
     }
 }
 
-/* Очень маленькие экраны */
-@media (max-width: 480px) {
-    .music-grid {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-    
-    .section-tracks {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-    
-    .categories-grid {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-    
-    .category-card {
-        padding: 15px;
-    }
-    
-    .track-card {
-        padding: 10px;
-    }
-    
-    .track-card img {
-        margin-bottom: 6px;
-    }
-    
-    .track-card h3 {
-        font-size: 12px;
-    }
-    
-    .track-card p {
-        font-size: 10px;
-    }
-    
-    .player-bar {
-        height: 140px;
-        padding: 12px 15px;
-    }
-    
-    .track-detail {
-        gap: 10px;
-    }
-    
-    .cover-art {
-        width: 45px;
-        height: 45px;
-    }
-    
-    .controls-wrapper > div {
-        gap: 15px;
-    }
-    
-    .modal-content {
-        width: 98%;
-        max-width: 350px;
-        padding: 15px;
-    }
-    
-    .modal-cover {
-        width: 120px;
-        height: 120px;
-        margin-bottom: 15px;
-    }
-    
-    .modal-info h2 {
-        font-size: 16px;
-    }
-    
-    .modal-player {
-        padding: 15px;
-        gap: 12px;
-    }
-    
-    .modal-controls {
-        gap: 15px;
-    }
-    
-    .modal-btn-prev, .modal-btn-next {
-        width: 35px;
-        height: 35px;
-        font-size: 16px;
-    }
-    
-    .modal-play-btn {
-        width: 50px;
-        height: 50px;
-        font-size: 20px;
-    }
-}
-
-/* Портретная ориентация */
 @media (orientation: portrait) {
     .app-wrapper {
         height: 100vh;
@@ -761,10 +1317,14 @@ input[type="range"]::-moz-range-progress {
     }
 }
 
-/* Альбомная ориентация */
 @media (orientation: landscape) and (max-height: 500px) {
+    :root {
+        --nav-height: 50px;
+        --player-height: 100px;
+    }
+    
     .side-nav {
-        height: 50px;
+        height: var(--nav-height);
         padding: 0 15px;
     }
     
@@ -782,13 +1342,14 @@ input[type="range"]::-moz-range-progress {
     }
     
     .main-stage {
-        padding: 70px 15px 15px 15px;
-        height: calc(100vh - 170px);
+        padding: calc(var(--nav-height) + 15px) 15px 15px 15px;
+        height: calc(100vh - var(--nav-height) - var(--player-height));
     }
     
     .player-bar {
-        height: 100px;
+        height: var(--player-height);
         padding: 10px 15px;
+        gap: 8px;
     }
     
     .music-grid {
@@ -805,9 +1366,432 @@ input[type="range"]::-moz-range-progress {
         grid-template-columns: repeat(4, 1fr);
         gap: 8px;
     }
+    
+    .track-card {
+        padding: 10px;
+        border-radius: 10px;
+    }
+    
+    .track-card img {
+        border-radius: 8px;
+        margin-bottom: 6px;
+    }
+    
+    .track-card h3 {
+        font-size: 12px;
+        margin-bottom: 3px;
+    }
+    
+    .track-card p {
+        font-size: 10px;
+        color: #888;
+    }
+    
+    .player-title {
+        font-size: 13px;
+    }
+    
+    .player-artist {
+        font-size: 11px;
+    }
+    
+    .icon-btn {
+        font-size: 18px;
+        padding: 8px;
+    }
+    
+    .play-trigger {
+        width: 45px;
+        height: 45px;
+        font-size: 18px;
+    }
+    
+    .progress-bar {
+        height: 5px;
+    }
+    
+    .progress-bar:hover {
+        height: 6px;
+    }
+    
+    .progress-fill {
+        height: 5px;
+    }
+    
+    .vol-slider {
+        width: 100px;
+        height: 3px;
+        padding: 5px 0;
+    }
+    
+    .view-switcher {
+        gap: 6px;
+    }
+    
+    .view-btn {
+        padding: 6px 10px;
+        border-radius: 10px;
+        font-size: 16px;
+    }
 }
 
-/* МЕНЮ ТРЕКА */
+@media (max-width: 360px) {
+    :root {
+        --nav-height: 50px;
+        --player-height: 140px;
+    }
+    
+    .side-nav {
+        height: var(--nav-height);
+        padding: 0 12px;
+    }
+    
+    .brand {
+        font-size: 16px;
+    }
+    
+    .nav-links {
+        gap: 12px;
+    }
+    
+    .nav-links li {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+    
+    .main-stage {
+        padding: calc(var(--nav-height) + 12px) 12px 12px 12px;
+        height: calc(100vh - var(--nav-height) - var(--player-height));
+    }
+    
+    .search-box {
+        padding: 8px 12px;
+        border-radius: 20px;
+        margin-bottom: 12px;
+    }
+    
+    .search-hero {
+        padding: 10px 14px;
+        border-radius: 20px;
+    }
+    
+    .hero-section {
+        padding: 20px 12px;
+        margin-bottom: 20px;
+        border-radius: 14px;
+    }
+    
+    .hero-section h1 {
+        font-size: 20px;
+        margin-bottom: 5px;
+        letter-spacing: -0.2px;
+    }
+    
+    .hero-section p {
+        font-size: 12px;
+        margin-bottom: 12px;
+    }
+    
+    .categories-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+    
+    .category-card {
+        padding: 12px;
+        font-size: 12px;
+        border-radius: 10px;
+    }
+    
+    .category-card i {
+        font-size: 18px;
+        margin-bottom: 5px;
+    }
+    
+    .content-sections {
+        gap: 20px;
+    }
+    
+    .section-header {
+        margin-bottom: 10px;
+    }
+    
+    .section-header h3 {
+        font-size: 14px;
+    }
+    
+    .view-all {
+        font-size: 11px;
+        padding: 4px 8px;
+        border-radius: 10px;
+    }
+    
+    .section-tracks {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    
+    .music-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    
+    .music-list .track-card {
+        padding: 8px 10px;
+        border-radius: 8px;
+        gap: 8px;
+    }
+    
+    .music-list .track-card img {
+        width: 35px;
+        height: 35px;
+        border-radius: 5px;
+    }
+    
+    .track-card {
+        padding: 8px;
+        border-radius: 8px;
+        margin-bottom: 4px;
+    }
+    
+    .track-card img {
+        border-radius: 6px;
+        margin-bottom: 4px;
+        transition: transform 0.3s ease;
+    }
+    
+    .track-card:hover img {
+        transform: scale(1.02);
+    }
+    
+    .track-card h3 {
+        font-size: 11px;
+        margin-bottom: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .track-card p {
+        font-size: 9px;
+        color: #888;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .player-bar {
+        height: var(--player-height);
+        padding: 10px 12px;
+        gap: 6px;
+    }
+    
+    .track-detail {
+        gap: 10px;
+    }
+    
+    .cover-art {
+        width: 45px;
+        height: 45px;
+        border-radius: 6px;
+        border-width: 1px;
+    }
+    
+    .track-detail > div {
+        gap: 2px;
+    }
+    
+    .player-title {
+        font-size: 12px;
+    }
+    
+    .player-artist {
+        font-size: 10px;
+    }
+    
+    .icon-btn {
+        font-size: 16px;
+        padding: 6px;
+    }
+    
+    .controls-wrapper {
+        gap: 6px;
+    }
+    
+    .controls-wrapper > div {
+        gap: 10px;
+    }
+    
+    .play-trigger {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+        box-shadow: 0 3px 12px rgba(255, 45, 85, 0.4);
+    }
+    
+    .play-trigger:hover {
+        transform: scale(1.06);
+        box-shadow: 0 4px 16px rgba(255, 45, 85, 0.5);
+    }
+    
+    .progress-area {
+        gap: 6px;
+    }
+    
+    .progress-bar {
+        height: 4px;
+    }
+    
+    .progress-bar:hover {
+        height: 5px;
+    }
+    
+    .progress-fill {
+        height: 4px;
+    }
+    
+    .vol-slider {
+        width: 80px;
+        height: 3px;
+        padding: 4px 0;
+    }
+    
+    .vol-slider::-webkit-slider-thumb {
+        width: 12px;
+        height: 12px;
+        margin-top: -4px;
+    }
+    
+    .vol-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 8px rgba(255, 45, 85, 0.6);
+    }
+    
+    .view-switcher {
+        gap: 4px;
+    }
+    
+    .view-btn {
+        padding: 4px 8px;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+    
+    .modal-content {
+        width: 99%;
+        max-width: 300px;
+        padding: 15px;
+        border-radius: 12px;
+    }
+    
+    .modal-cover {
+        width: 120px;
+        height: 120px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        border-width: 1.5px;
+    }
+    
+    .modal-info h2 {
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+    
+    .modal-artist {
+        font-size: 10px;
+        margin-bottom: 12px;
+    }
+    
+    .modal-player {
+        padding: 12px;
+        gap: 10px;
+        border-radius: 8px;
+    }
+    
+    .modal-controls {
+        gap: 10px;
+    }
+    
+    .modal-btn-prev, .modal-btn-next {
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+        border-radius: 50%;
+    }
+    
+    .modal-play-btn {
+        width: 45px;
+        height: 45px;
+        font-size: 18px;
+        border-radius: 50%;
+        box-shadow: 0 4px 16px rgba(255, 45, 85, 0.4);
+    }
+    
+    .modal-play-btn:hover {
+        transform: scale(1.06);
+        box-shadow: 0 6px 20px rgba(255, 45, 85, 0.5);
+    }
+    
+    .modal-progress-container {
+        gap: 6px;
+    }
+    
+    .modal-current-time, .modal-total-time {
+        font-size: 10px;
+        min-width: 25px;
+    }
+    
+    .modal-progress-bar {
+        height: 3px;
+    }
+    
+    .modal-progress-fill {
+        height: 3px;
+    }
+    
+    .undo-notification {
+        bottom: calc(var(--player-height) + 12px);
+        padding: 8px 12px;
+        border-radius: 18px;
+        font-size: 11px;
+    }
+    
+    .undo-notification button {
+        padding: 4px 10px;
+        border-radius: 14px;
+        font-size: 10px;
+    }
+    
+    .track-menu-btn {
+        top: 4px;
+        right: 4px;
+        font-size: 16px;
+        padding: 4px 5px;
+        border-radius: 5px;
+    }
+    
+    .track-context-menu {
+        min-width: 100px;
+        border-radius: 8px;
+    }
+    
+    .menu-item {
+        padding: 8px 10px;
+        font-size: 11px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .menu-item:last-child {
+        border-bottom: none;
+    }
+    
+    .menu-item:hover {
+        background: rgba(255, 45, 85, 0.15);
+        color: var(--accent);
+    }
+}
+
 .track-menu-btn {
     position: absolute; top: 10px; right: 10px; background: none; border: none;
     color: var(--accent); font-size: 22px; cursor: pointer; opacity: 0.8; transition: 0.2s;
@@ -833,7 +1817,6 @@ input[type="range"]::-moz-range-progress {
 .menu-item:last-child { border-bottom: none; }
 .menu-item:hover { background: var(--glass); color: var(--accent); }
 
-/* МОДАЛЬНОЕ ОКНО */
 .track-modal {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1000;
     display: flex; align-items: center; justify-content: center;
@@ -874,7 +1857,6 @@ input[type="range"]::-moz-range-progress {
     font-size: 14px; color: #888; margin-bottom: 30px;
 }
 
-/* СИНХРОНИЗИРОВАННЫЙ ПЛЕЕР В МОДАЛЕ */
 .modal-player {
     width: 100%;
     display: flex;
@@ -886,7 +1868,6 @@ input[type="range"]::-moz-range-progress {
     border-radius: 15px;
 }
 
-/* Кнопки управления */
 .modal-controls {
     display: flex;
     justify-content: center;
@@ -942,7 +1923,6 @@ input[type="range"]::-moz-range-progress {
     transform: scale(0.95);
 }
 
-/* Прогресс-бар с временем */
 .modal-progress-container {
     display: flex;
     align-items: center;
@@ -991,7 +1971,6 @@ input[type="range"]::-moz-range-progress {
     box-shadow: 0 0 6px rgba(255, 45, 85, 0.4);
 }
 
-/* ГЛАВНАЯ СТРАНИЦА */
 .view-section { animation: fadeIn 0.3s ease-in; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
@@ -1036,7 +2015,6 @@ input[type="range"]::-moz-range-progress {
     background: rgba(255,255,255,0.12);
 }
 
-/* КАТЕГОРИИ */
 .categories-section {
     margin-bottom: 50px;
 }
@@ -1079,7 +2057,6 @@ input[type="range"]::-moz-range-progress {
     color: var(--accent);
 }
 
-/* СЕКЦИИ КОНТЕНТА */
 .content-sections {
     display: flex;
     flex-direction: column;
@@ -1123,7 +2100,6 @@ input[type="range"]::-moz-range-progress {
     padding: 15px;
 }
 
-/* LOADING SPINNER */
 .loading-spinner {
     position: fixed;
     top: 0;
@@ -1159,7 +2135,6 @@ input[type="range"]::-moz-range-progress {
     letter-spacing: 1px;
 }
 
-/* УВЕДОМЛЕНИЕ ОТМЕНЫ */
 .undo-notification {
     position: fixed;
     bottom: 120px;
