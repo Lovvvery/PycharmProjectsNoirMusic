@@ -1,0 +1,399 @@
+/* Стили для альбомов */
+.albums-section {
+    margin-top: 30px;
+    border-top: 2px solid rgba(255, 45, 85, 0.2);
+    padding-top: 20px;
+}
+
+/* Стили для синглов */
+.singles-section {
+    margin-top: 30px;
+    border-top: 2px solid rgba(255, 45, 85, 0.2);
+    padding-top: 20px;
+}
+
+.view-all-container {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.view-all-btn {
+    background: linear-gradient(135deg, rgba(255, 45, 85, 0.2), rgba(255, 45, 85, 0.1));
+    border: 1px solid rgba(255, 45, 85, 0.4);
+    color: var(--accent);
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 13px;
+}
+
+.view-all-btn:hover {
+    background: linear-gradient(135deg, rgba(255, 45, 85, 0.3), rgba(255, 45, 85, 0.2));
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 45, 85, 0.3);
+}
+
+.albums-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.album-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 45, 85, 0.2);
+}
+
+.album-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    border-color: rgba(255, 45, 85, 0.4);
+}
+
+.album-cover {
+    width: 100%;
+    aspect-ratio: 1/1;
+    overflow: hidden;
+    background: rgba(255, 45, 85, 0.1);
+}
+
+.album-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.album-card:hover .album-cover img {
+    transform: scale(1.05);
+}
+
+.album-info {
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.album-info h4 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    color: white;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.album-info p {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0 0 6px 0;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.track-count {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(255, 45, 85, 0.2);
+    padding: 2px 6px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 45, 85, 0.3);
+    display: inline-block;
+}
+
+/* Стили для модального окна альбома */
+.album-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.album-modal .modal-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.album-modal .modal-content {
+    position: relative;
+    background: #1a1a1a;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 600px;
+    max-height: 80vh;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255, 45, 85, 0.3);
+}
+
+.album-modal .modal-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    font-size: 16px;
+}
+
+.album-header {
+    display: flex;
+    gap: 15px;
+    padding: 20px;
+    background: rgba(255, 45, 85, 0.1);
+    border-bottom: 1px solid rgba(255, 45, 85, 0.2);
+}
+
+.album-cover-large {
+    width: 120px;
+    height: 120px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid rgba(255, 45, 85, 0.3);
+}
+
+.album-cover-large img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.album-meta {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.album-meta h2 {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 6px 0;
+    color: white;
+    line-height: 1.2;
+}
+
+.album-artist {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.8);
+    margin: 0 0 12px 0;
+    font-weight: 600;
+}
+
+.album-stats {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.album-stats span {
+    background: rgba(255, 45, 85, 0.2);
+    padding: 4px 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 45, 85, 0.3);
+}
+
+.play-all-btn {
+    background: linear-gradient(135deg, #ff2d55, #ff5580);
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.play-all-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(255, 45, 85, 0.4);
+}
+
+.album-tracks {
+    padding: 15px;
+    max-height: 30vh;
+    overflow-y: auto;
+}
+
+.album-tracks h3 {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tracks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.track-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.track-item:hover {
+    background: rgba(255, 45, 85, 0.1);
+    border-color: rgba(255, 45, 85, 0.3);
+    transform: translateX(3px);
+}
+
+/* Только строки треков в модалке альбома — не перекрывать .track-info в карточках плейлиста */
+.track-item > .track-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.track-number {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff2d55, #ff5580);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.track-item .track-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+    line-height: 1.3;
+    flex: 1;
+}
+
+.track-item .track-artist {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 500;
+    margin-left: 8px;
+}
+
+.track-play-btn {
+    background: rgba(255, 45, 85, 0.2);
+    border: 1px solid rgba(255, 45, 85, 0.4);
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.track-play-btn:hover {
+    background: #ff2d55;
+    transform: scale(1.05);
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .album-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 12px;
+    }
+    
+    .album-cover-large {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .album-meta {
+        text-align: center;
+    }
+    
+    .albums-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 15px;
+    }
+    
+    .album-info {
+        padding: 10px;
+    }
+    
+    .album-info h4 {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    .albums-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    
+    .album-cover-large {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .album-meta h2 {
+        font-size: 18px;
+    }
+    
+    .play-all-btn {
+        padding: 8px 16px;
+        font-size: 12px;
+    }
+}

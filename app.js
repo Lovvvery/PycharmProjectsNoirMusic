@@ -71,13 +71,22 @@ async function searchMusic(query) {
 const audio = new Audio();
 audio.crossOrigin = "anonymous";
 let isPlaying = false, currentTrackIndex = -1, allTracks = [], lastSearchTracks = [];
-let favorites = JSON.parse(localStorage.getItem('noir_favs')) || [];
+function loadFavoritesFromStorage() {
+    try {
+        const raw = localStorage.getItem('noir_favs');
+        return raw ? JSON.parse(raw) : [];
+    } catch {
+        return [];
+    }
+}
+let favorites = loadFavoritesFromStorage();
 let currentView = 'home';
-let viewMode = localStorage.getItem('noir_view_mode') || 'grid';
 let isShuffleOn = JSON.parse(localStorage.getItem('noir_shuffle')) || false;
 let repeatMode = localStorage.getItem('noir_repeat') || 'off'; 
 let currentTrackUrl = null;
 let lastDeletedTrack = null;
+let currentAlbum = null;
+let albums = [];
 
 let lastRecommendationsQuery = 'Popular';
 let lastTrendingsQuery = 'Trending';
@@ -153,6 +162,52 @@ window.addEventListener('beforeunload', () => {
 });
 
 const playBtn = document.getElementById('playBtn');
+
+function updateSearchNowPlayingPanel() {
+    const panel = document.getElementById('searchNowPlaying');
+    const view = document.getElementById('searchResultsView');
+    if (!panel || !view || view.style.display === 'none') return;
+    if (!currentTrackUrl) {
+        panel.hidden = true;
+        return;
+    }
+    const titleEl = document.getElementById('searchNowPlayingTitle');
+    const artistEl = document.getElementById('searchNowPlayingArtist');
+    const coverEl = document.getElementById('searchNowPlayingCover');
+    const labelEl = document.getElementById('searchNowPlayingLabel');
+    if (coverEl) {
+        coverEl.src = playerCover.src || '';
+        coverEl.alt = playerTitle.innerText || '';
+    }
+    if (titleEl) titleEl.textContent = playerTitle.innerText || '—';
+    if (artistEl) artistEl.textContent = playerArtist.innerText || '—';
+    if (labelEl) labelEl.textContent = audio.paused ? 'На паузе' : 'Сейчас играет';
+    panel.hidden = false;
+    panel.classList.toggle('search-now-playing--paused', audio.paused);
+}
+
+function syncPlayUiFromAudio() {
+    isPlaying = !audio.paused;
+    playBtn.innerHTML = isPlaying ? '<i class="ri-pause-fill"></i>' : '<i class="ri-play-fill"></i>';
+    updateSearchNowPlayingPanel();
+}
+
+audio.addEventListener('play', syncPlayUiFromAudio);
+audio.addEventListener('pause', syncPlayUiFromAudio);
+
+async function toggleAudioPlayback() {
+    if (!audio.src || !currentTrackUrl) return;
+    if (audio.paused) {
+        try {
+            await audio.play();
+        } catch (_) {
+            /* нет жеста пользователя, ошибка декодирования и т.п. */
+        }
+    } else {
+        audio.pause();
+    }
+}
+
 const searchInput = document.getElementById('searchInput');
 const searchInputHero = document.getElementById('searchInputHero');
 const musicGrid = document.getElementById('musicGrid');
@@ -160,6 +215,54 @@ const progressFill = document.querySelector('.progress-fill');
 const playerTitle = document.getElementById('playerTitle');
 const playerArtist = document.getElementById('playerArtist');
 const playerCover = document.getElementById('playerCover');
+const playerCoverBtn = document.getElementById('playerCoverBtn');
+
+function getCurrentPlayingTrack() {
+    if (!currentTrackUrl) return null;
+    try {
+        const raw = localStorage.getItem('noir_current_track');
+        if (raw) {
+            const t = JSON.parse(raw);
+            if (t && t.sc_url === currentTrackUrl) return t;
+        }
+    } catch (_) { /* ignore */ }
+    const track = allTracks.find(tr => tr.sc_url === currentTrackUrl)
+        || favorites.find(tr => tr.sc_url === currentTrackUrl)
+        || lastSearchTracks.find(tr => tr.sc_url === currentTrackUrl);
+    if (track) return track;
+    return {
+        sc_url: currentTrackUrl,
+        title: playerTitle.innerText,
+        artist: playerArtist.innerText,
+        cover: (playerCover && playerCover.getAttribute('src')) || ''
+    };
+}
+
+function openExpandedPlayerFromBar() {
+    const t = getCurrentPlayingTrack();
+    if (t) showTrackInfo(t);
+}
+
+if (playerCoverBtn) {
+    playerCoverBtn.addEventListener('click', () => openExpandedPlayerFromBar());
+    playerCoverBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openExpandedPlayerFromBar();
+        }
+    });
+}
+
+const searchNowPlaying = document.getElementById('searchNowPlaying');
+if (searchNowPlaying) {
+    searchNowPlaying.addEventListener('click', () => openExpandedPlayerFromBar());
+    searchNowPlaying.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openExpandedPlayerFromBar();
+        }
+    });
+}
 
 window.onload = async () => {
     const savedVolume = localStorage.getItem('noir_volume');
@@ -183,9 +286,7 @@ window.onload = async () => {
                 audio.currentTime = parseFloat(savedTime);
             }
             if (JSON.parse(localStorage.getItem('noir_was_playing'))) {
-                audio.play();
-                isPlaying = true;
-                playBtn.innerHTML = '<i class="ri-pause-fill"></i>';
+                void audio.play().catch(() => {});
             }
             updateNowPlayingHighlight(savedTrack.sc_url);
         }
@@ -213,6 +314,7 @@ window.onload = async () => {
 function showSearchResults() {
     document.getElementById('homeView').style.display = 'none';
     document.getElementById('searchResultsView').style.display = 'block';
+    updateSearchNowPlayingPanel();
 }
 
 function showHome() {
@@ -268,25 +370,20 @@ async function loadSectionTracks(query, elementId, title = '') {
         tracks.forEach(track => {
             const card = document.createElement('div');
             card.className = 'track-card';
+            card.dataset.scUrl = track.sc_url;
             card.innerHTML = `
                 <img src="${track.cover}">
-                <h3>${track.title}</h3>
-                <p>${track.artist}</p>
-                <button class="track-menu-btn" data-url="${track.sc_url}">⋮</button>
+                <div class="track-info">
+                    <h3>${track.title}</h3>
+                    <p class="track-artist" data-artist="${track.artist}">${track.artist}</p>
+                </div>
             `;
             
             card.onclick = (e) => {
-                if (e.target.classList.contains('track-menu-btn')) return;
                 allTracks = data.tracks || [];
                 const idx = allTracks.findIndex(t => t.sc_url === track.sc_url);
                 currentTrackIndex = idx !== -1 ? idx : 0;
                 playTrack(track);
-            };
-            
-            const menuBtn = card.querySelector('.track-menu-btn');
-            menuBtn.onclick = (e) => {
-                e.stopPropagation();
-                showTrackMenu(track, menuBtn);
             };
             
             container.appendChild(card);
@@ -307,7 +404,12 @@ async function searchMusic(query) {
         document.getElementById('navHome').classList.add('active');
         document.getElementById('navFavs').classList.remove('active');
         currentTrackIndex = -1;
-        renderGrid(allTracks, "Результаты");
+        
+        // Группируем треки по альбомам
+        albums = groupTracksByAlbum(allTracks);
+        
+        // Отображаем результаты с разделением на синглы и альбомы
+        renderSearchResultsWithAlbums(allTracks, albums, query);
         showSearchResults();
     } catch (err) { console.error(err); }
     finally {
@@ -315,33 +417,478 @@ async function searchMusic(query) {
     }
 }
 
+function groupTracksByAlbum(tracks) {
+    const albumGroups = new Map();
+    
+    tracks.forEach(track => {
+        // Пытаемся определить альбом по названию трека
+        const albumInfo = extractAlbumInfo(track.title, track.artist);
+        
+        if (albumInfo.isAlbum) {
+            const key = `${track.artist}-${albumInfo.albumName}`;
+            if (!albumGroups.has(key)) {
+                albumGroups.set(key, {
+                    artist: track.artist,
+                    albumName: albumInfo.albumName,
+                    tracks: [],
+                    cover: track.cover,
+                    releaseYear: albumInfo.year || null
+                });
+            }
+            albumGroups.get(key).tracks.push(track);
+        }
+    });
+    
+    return Array.from(albumGroups.values());
+}
+
+function extractAlbumInfo(title, artist) {
+    // Простой алгоритм определения альбома по названию
+    const titleLower = title.toLowerCase();
+    const artistLower = artist.toLowerCase();
+    
+    // Паттерны для определения альбомов
+    const albumPatterns = [
+        /альбом\s+['"](.*?)['"]/i,
+        /альбом\s+(\S+)/i,
+        /album\s+['"](.*?)['"]/i,
+        /album\s+(\S+)/i,
+        /ep\s+['"](.*?)['"]/i,
+        /ep\s+(\S+)/i,
+        /мини-альбом\s+['"](.*?)['"]/i,
+        /мини-альбом\s+(\S+)/i,
+        /(\d{4})\s*-\s*(.+)/i,
+        /(.+)\s*-\s*(\d{4})/i
+    ];
+    
+    for (const pattern of albumPatterns) {
+        const match = title.match(pattern);
+        if (match) {
+            let albumName = match[1] || match[2];
+            let year = null;
+            
+            // Извлекаем год, если он есть
+            const yearMatch = title.match(/(\d{4})/);
+            if (yearMatch) {
+                year = yearMatch[1];
+            }
+            
+            // Очищаем название альбома от лишних символов
+            albumName = albumName.replace(/['"]/g, '').trim();
+            
+            return {
+                isAlbum: true,
+                albumName: albumName,
+                year: year
+            };
+        }
+    }
+    
+    // Проверяем, не является ли это частью альбома по названию
+    if (titleLower.includes('track') || titleLower.includes('трек') || 
+        titleLower.includes('часть') || titleLower.includes('part')) {
+        return {
+            isAlbum: true,
+            albumName: title.replace(/(track|трек|часть|part)\s*\d+/i, '').trim(),
+            year: null
+        };
+    }
+    
+    return { isAlbum: false, albumName: null, year: null };
+}
+
+function renderSearchResultsWithAlbums(tracks, albums, query) {
+    musicGrid.innerHTML = '';
+    
+    // Сохраняем глобальные переменные для доступа из других функций
+    window.currentSearchTracks = tracks;
+    window.currentAlbums = albums;
+    
+    // Сначала отображаем синглы (ограничиваем 20 штук)
+    const singles = tracks.filter(track => {
+        const albumInfo = extractAlbumInfo(track.title, track.artist);
+        return !albumInfo.isAlbum;
+    });
+    
+    if (singles.length > 0) {
+        const singlesSection = document.createElement('div');
+        singlesSection.className = 'results-section singles-section';
+        singlesSection.innerHTML = `
+            <div class="section-header">
+                <h3>🎵 Синглы</h3>
+                <span class="section-count">${singles.length}</span>
+            </div>
+        `;
+        
+        const singlesContainer = document.createElement('div');
+        singlesContainer.className = 'music-grid';
+        
+        // Показываем только первые 20 синглов
+        const displayedSingles = singles.slice(0, 20);
+        
+        displayedSingles.forEach((track, index) => {
+            const card = document.createElement('div');
+            card.className = 'track-card';
+            card.dataset.scUrl = track.sc_url;
+            
+            card.innerHTML = `
+                <img src="${track.cover}" alt="">
+                <div class="track-info">
+                    <h3>${track.title}</h3>
+                    <p class="track-artist" data-artist="${track.artist}">${track.artist}</p>
+                </div>
+            `;
+            
+            card.onclick = (e) => {
+                if (e.target.classList.contains('track-artist')) return;
+                const trackIdx = tracks.findIndex(t => t.sc_url === track.sc_url);
+                currentTrackIndex = trackIdx !== -1 ? trackIdx : index;
+                playTrack(track);
+            };
+            
+            const artistEl = card.querySelector('.track-artist');
+            artistEl.onclick = (e) => {
+                e.stopPropagation();
+                searchMusic(track.artist);
+            };
+            
+            singlesContainer.appendChild(card);
+        });
+        
+        // Добавляем кнопку "Все синглы" если синглов больше 20
+        if (singles.length > 20) {
+            const viewAllBtn = document.createElement('div');
+            viewAllBtn.className = 'view-all-container';
+            viewAllBtn.innerHTML = `
+                <button class="view-all-btn" onclick="showAllSingles()">
+                    Все синглы (${singles.length - 20} еще)
+                </button>
+            `;
+            singlesContainer.appendChild(viewAllBtn);
+        }
+        
+        singlesSection.appendChild(singlesContainer);
+        musicGrid.appendChild(singlesSection);
+    }
+    
+    // Затем отображаем альбомы (всегда в сетке)
+    if (albums.length > 0) {
+        const albumsSection = document.createElement('div');
+        albumsSection.className = 'results-section albums-section';
+        albumsSection.innerHTML = `
+            <div class="section-header">
+                <h3>💿 Альбомы</h3>
+                <span class="section-count">${albums.length}</span>
+            </div>
+        `;
+        
+        const albumsContainer = document.createElement('div');
+        albumsContainer.className = 'albums-grid';
+        
+        albums.forEach(album => {
+            const card = document.createElement('div');
+            card.className = 'album-card';
+            card.onclick = () => window.openAlbumModal(album);
+            
+            const cover = document.createElement('div');
+            cover.className = 'album-cover';
+            
+            const img = document.createElement('img');
+            img.src = album.cover || '/static/default-cover.jpg';
+            img.alt = album.title;
+            img.onerror = () => img.src = '/static/default-cover.jpg';
+            
+            const overlay = document.createElement('div');
+            overlay.className = 'album-overlay';
+            
+            const playBtn = document.createElement('button');
+            playBtn.className = 'play-album-btn';
+            playBtn.innerHTML = '<i class="ri-play-fill"></i>';
+            playBtn.onclick = (e) => {
+                e.stopPropagation();
+                playAlbum(album);
+            };
+            
+            overlay.appendChild(playBtn);
+            cover.appendChild(img);
+            cover.appendChild(overlay);
+            
+            const info = document.createElement('div');
+            info.className = 'album-info';
+            
+            const titleEl = document.createElement('h4');
+            titleEl.textContent = album.albumName;
+            
+            const artistEl = document.createElement('p');
+            artistEl.textContent = album.artist;
+            
+            const trackCount = document.createElement('span');
+            trackCount.className = 'track-count';
+            trackCount.textContent = `${album.tracks.length} треков`;
+            
+            info.appendChild(titleEl);
+            info.appendChild(artistEl);
+            info.appendChild(trackCount);
+            
+            card.appendChild(cover);
+            card.appendChild(info);
+            albumsContainer.appendChild(card);
+        });
+        
+        albumsSection.appendChild(albumsContainer);
+        musicGrid.appendChild(albumsSection);
+    }
+    
+    // Обновляем заголовок
+    const title = albums.length > 0 && singles.length > 0 
+        ? `Результаты: ${albums.length} альбомов, ${singles.length} синглов` 
+        : albums.length > 0 
+            ? `Результаты: ${albums.length} альбомов` 
+            : `Результаты: ${singles.length} синглов`;
+    
+    document.getElementById('resultsTitle').innerText = title;
+}
+
+function playAlbum(album) {
+    currentAlbum = album;
+    allTracks = [...album.tracks];
+    currentTrackIndex = 0;
+    
+    // Сортируем треки по названию для последовательного воспроизведения
+    allTracks.sort((a, b) => {
+        const aNum = parseInt(a.title.match(/\d+/)?.[0] || '0');
+        const bNum = parseInt(b.title.match(/\d+/)?.[0] || '0');
+        return aNum - bNum;
+    });
+    
+    playTrack(allTracks[0]);
+    
+    // Обновляем информацию в плеере
+    playerTitle.innerText = `Альбом: ${album.albumName}`;
+    playerArtist.innerText = album.artist;
+    playerCover.src = album.cover;
+}
+
+function showAlbumDetails(album) {
+    const modal = document.createElement('div');
+    modal.className = 'album-modal';
+    modal.innerHTML = `
+        <div class="modal-backdrop"></div>
+        <div class="modal-content album-details">
+            <button class="modal-close">×</button>
+            <div class="album-header">
+                <div class="album-cover-large">
+                    <img src="${album.cover}" alt="${album.albumName}">
+                </div>
+                <div class="album-meta">
+                    <h2>${album.albumName}</h2>
+                    <p class="album-artist">${album.artist}</p>
+                    <div class="album-stats">
+                        <span>${album.tracks.length} треков</span>
+                    </div>
+                    <button class="play-all-btn" onclick="window.playAlbum(${JSON.stringify(album).replace(/"/g, '"')})">
+                        <i class="ri-play-fill"></i> Слушать весь альбом
+                    </button>
+                </div>
+            </div>
+            <div class="album-tracks">
+                <h3><i class="ri-music-2-line"></i> Треки</h3>
+                <div class="tracks-list">
+                    ${album.tracks.map((track, index) => `
+                        <div class="track-item" onclick="window.playTrackFromAlbum(${JSON.stringify(track).replace(/"/g, '"')}, ${index})">
+                            <div class="track-info">
+                                <span class="track-number">${index + 1}</span>
+                                <div>
+                                    <div class="track-title">${track.title}</div>
+                                    <div class="track-artist">${track.artist}</div>
+                                </div>
+                            </div>
+                            <button class="track-play-btn" onclick="event.stopPropagation(); window.playTrackFromAlbum(${JSON.stringify(track).replace(/"/g, '"')}, ${index})">
+                                <i class="ri-play-fill"></i>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    modal.querySelector('.modal-close').onclick = () => modal.remove();
+    modal.querySelector('.modal-backdrop').onclick = () => modal.remove();
+}
+
+function playTrackFromAlbum(track, index) {
+    currentTrackIndex = index;
+    playTrack(track);
+}
+
+function showAllSingles() {
+    // Используем глобальные переменные, сохраненные в renderSearchResultsWithAlbums
+    const tracks = window.currentSearchTracks || lastSearchTracks;
+    const albums = window.currentAlbums || [];
+    
+    if (!tracks) return;
+    
+    musicGrid.innerHTML = '';
+    
+    const singles = tracks.filter(track => {
+        const albumInfo = extractAlbumInfo(track.title, track.artist);
+        return !albumInfo.isAlbum;
+    });
+    
+    if (singles.length === 0) {
+        musicGrid.innerHTML = '<div style="text-align:center; color:#666; padding:40px;">Синглы не найдены</div>';
+        document.getElementById('resultsTitle').innerText = 'Все синглы (0)';
+        return;
+    }
+    
+    const singlesSection = document.createElement('div');
+    singlesSection.className = 'results-section singles-section';
+    singlesSection.innerHTML = `
+        <div class="section-header">
+            <h3>🎵 Все синглы</h3>
+            <span class="section-count">${singles.length}</span>
+        </div>
+    `;
+    
+    const singlesContainer = document.createElement('div');
+    singlesContainer.className = 'music-grid';
+    
+        singles.forEach((track, index) => {
+            const card = document.createElement('div');
+            card.className = 'track-card';
+            
+            card.innerHTML = `
+                <img src="${track.cover}">
+                <div class="track-info">
+                    <h3>${track.title}</h3>
+                    <p class="track-artist" data-artist="${track.artist}">${track.artist}</p>
+                </div>
+            `;
+            
+            card.onclick = (e) => {
+                const trackIdx = tracks.findIndex(t => t.sc_url === track.sc_url);
+                currentTrackIndex = trackIdx !== -1 ? trackIdx : index;
+                playTrack(track);
+            };
+            
+            const artistEl = card.querySelector('.track-artist');
+            artistEl.onclick = (e) => {
+                e.stopPropagation();
+                searchMusic(track.artist);
+            };
+            
+            singlesContainer.appendChild(card);
+        });
+    
+    singlesSection.appendChild(singlesContainer);
+    musicGrid.appendChild(singlesSection);
+    
+    // Обновляем заголовок
+    document.getElementById('resultsTitle').innerText = `Все синглы (${singles.length})`;
+}
+
+// Глобальные функции для альбомов
+window.openAlbumModal = function(album) {
+    const modal = document.createElement('div');
+    modal.className = 'album-modal';
+    modal.innerHTML = `
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <button class="modal-close">×</button>
+            <div class="album-header">
+                <div class="album-cover-large">
+                    <img src="${album.cover}" alt="${album.albumName}">
+                    <div class="album-overlay">
+                        <button class="play-album-btn-large" onclick="window.playAlbum(${JSON.stringify(album).replace(/"/g, '"')})">
+                            <i class="ri-play-fill"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="album-meta">
+                    <h2>${album.albumName}</h2>
+                    <p class="album-artist">${album.artist}</p>
+                    <div class="album-stats">
+                        <span>${album.tracks.length} треков</span>
+                    </div>
+                    <button class="play-all-btn" onclick="window.playAlbum(${JSON.stringify(album).replace(/"/g, '"')})">
+                        <i class="ri-play-fill"></i> Слушать весь альбом
+                    </button>
+                </div>
+            </div>
+            <div class="album-tracks">
+                <h3><i class="ri-music-2-line"></i> Треки</h3>
+                <div class="tracks-list">
+                    ${album.tracks.map((track, index) => `
+                        <div class="track-item" onclick="window.playTrackFromAlbum(${JSON.stringify(track).replace(/"/g, '"')}, ${index})">
+                            <div class="track-info">
+                                <span class="track-number">${index + 1}</span>
+                                <div>
+                                    <div class="track-title">${track.title}</div>
+                                    <div class="track-artist">${track.artist}</div>
+                                </div>
+                            </div>
+                            <button class="track-play-btn" onclick="event.stopPropagation(); window.playTrackFromAlbum(${JSON.stringify(track).replace(/"/g, '"')}, ${index})">
+                                <i class="ri-play-fill"></i>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    modal.querySelector('.modal-close').onclick = () => modal.remove();
+    modal.querySelector('.modal-backdrop').onclick = () => modal.remove();
+};
+
+window.playAlbum = function(album) {
+    currentAlbum = album;
+    allTracks = [...album.tracks];
+    currentTrackIndex = 0;
+    
+    // Сортируем треки по названию для последовательного воспроизведения
+    allTracks.sort((a, b) => {
+        const aNum = parseInt(a.title.match(/\d+/)?.[0] || '0');
+        const bNum = parseInt(b.title.match(/\d+/)?.[0] || '0');
+        return aNum - bNum;
+    });
+    
+    playTrack(allTracks[0]);
+    
+    // Обновляем информацию в плеере
+    playerTitle.innerText = `Альбом: ${album.albumName}`;
+    playerArtist.innerText = album.artist;
+    playerCover.src = album.cover;
+};
+
+window.playTrackFromAlbum = function(track, index) {
+    currentTrackIndex = index;
+    playTrack(track);
+};
+
 function renderGrid(tracks, title) {
     musicGrid.innerHTML = '';
     
     tracks.forEach((t, i) => {
         const card = document.createElement('div');
         card.className = 'track-card';
+        card.dataset.scUrl = t.sc_url;
         
-        if (viewMode === 'list') {
-            card.innerHTML = `
-                <img src="${t.cover}">
-                <div>
-                    <h3>${t.title}</h3>
-                    <p class="track-artist" data-artist="${t.artist}">${t.artist}</p>
-                </div>
-                <button class="track-menu-btn" data-url="${t.sc_url}">⋮</button>
-            `;
-        } else {
-            card.innerHTML = `
-                <img src="${t.cover}">
+        card.innerHTML = `
+            <img src="${t.cover}" alt="">
+            <div class="track-info">
                 <h3>${t.title}</h3>
                 <p class="track-artist" data-artist="${t.artist}">${t.artist}</p>
-                <button class="track-menu-btn" data-url="${t.sc_url}">⋮</button>
-            `;
-        }
+            </div>
+        `;
         
         card.onclick = (e) => {
-            if (e.target.classList.contains('track-menu-btn') || e.target.classList.contains('track-artist')) return;
+            if (e.target.classList.contains('track-artist')) return;
             const trackIdx = allTracks.findIndex(track => track.sc_url === t.sc_url);
             currentTrackIndex = trackIdx !== -1 ? trackIdx : i;
             playTrack(t);
@@ -353,12 +900,6 @@ function renderGrid(tracks, title) {
             searchMusic(t.artist);
         };
         
-        const menuBtn = card.querySelector('.track-menu-btn');
-        menuBtn.onclick = (e) => {
-            e.stopPropagation();
-            showTrackMenu(t, menuBtn);
-        };
-        
         musicGrid.appendChild(card);
     });
     document.getElementById('resultsTitle').innerText = title;
@@ -366,69 +907,6 @@ function renderGrid(tracks, title) {
     if (currentTrackIndex !== -1 && allTracks[currentTrackIndex]) {
         updateNowPlayingHighlight(allTracks[currentTrackIndex].sc_url);
     }
-}
-
-function showTrackMenu(track, menuBtn) {
-    const oldMenu = document.querySelector('.track-context-menu');
-    if (oldMenu) oldMenu.remove();
-    
-    const menu = document.createElement('div');
-    menu.className = 'track-context-menu';
-    menu.innerHTML = `
-        <button class="menu-item" id="infoBtn">📋 Информация</button>
-        <button class="menu-item" id="deleteBtn">🗑️ Удалить трек</button>
-    `;
-    
-    document.body.appendChild(menu);
-    
-    const rect = menuBtn.getBoundingClientRect();
-    menu.style.top = (rect.bottom + 5) + 'px';
-    menu.style.left = (rect.left - 100) + 'px';
-    
-    menu.querySelector('#infoBtn').onclick = () => {
-        showTrackInfo(track);
-        menu.remove();
-    };
-    
-    menu.querySelector('#deleteBtn').onclick = () => {
-        lastDeletedTrack = { track, timestamp: Date.now() };
-        
-        favorites = favorites.filter(f => f.sc_url !== track.sc_url);
-        localStorage.setItem('noir_favs', JSON.stringify(favorites));
-        
-        allTracks = allTracks.filter(t => t.sc_url !== track.sc_url);
-        
-        lastSearchTracks = lastSearchTracks.filter(t => t.sc_url !== track.sc_url);
-
-        if (currentTrackUrl === track.sc_url) {
-            currentTrackUrl = null;
-            if (allTracks.length > 0) {
-                currentTrackIndex = Math.min(currentTrackIndex, allTracks.length - 1);
-                playTrack(allTracks[currentTrackIndex]);
-            } else {
-                audio.pause();
-                audio.src = '';
-                playerTitle.innerText = 'Нет треков';
-                isPlaying = false;
-                playBtn.innerHTML = '<i class="ri-play-fill"></i>';
-            }
-        }
-        
-        showUndoNotification(track);
-        
-        if (currentView === 'home') renderGrid(allTracks, 'Элементы');
-        else if (currentView === 'favs') renderGrid(favorites, 'Избранное');
-        menu.remove();
-    };
-    
-    setTimeout(() => {
-        document.addEventListener('click', function closeMenu(e) {
-            if (!menu.contains(e.target) && !menuBtn.contains(e.target)) {
-                menu.remove();
-                document.removeEventListener('click', closeMenu);
-            }
-        });
-    }, 0);
 }
 
 function showTrackInfo(track) {
@@ -506,8 +984,7 @@ function showTrackInfo(track) {
     };
     
     modalPlayBtn.onclick = () => {
-        playBtn.click();
-        updateModalUI();
+        void toggleAudioPlayback().then(() => updateModalUI());
     };
     
     modalPrevBtn.onclick = () => {
@@ -574,13 +1051,16 @@ async function playTrack(track) {
         
         if (audioUrl) {
             audio.src = audioUrl;
-            audio.play();
             playerTitle.innerText = track.title;
             playerArtist.innerText = track.artist;
             playerCover.src = track.cover;
-            isPlaying = true;
-            playBtn.innerHTML = '<i class="ri-pause-fill"></i>';
-            currentTrackUrl = track.sc_url; 
+            currentTrackUrl = track.sc_url;
+            updateSearchNowPlayingPanel();
+            try {
+                await audio.play();
+            } catch (_) {
+                syncPlayUiFromAudio();
+            }
             updateLikeIcon(track.sc_url);
             localStorage.setItem('noir_current_track', JSON.stringify(track));
             localStorage.setItem('noir_was_playing', 'true');
@@ -591,10 +1071,7 @@ async function playTrack(track) {
 }
 
 playBtn.onclick = () => {
-    if (!audio.src || !currentTrackUrl) return;
-    isPlaying ? audio.pause() : audio.play();
-    isPlaying = !isPlaying;
-    playBtn.innerHTML = isPlaying ? '<i class="ri-pause-fill"></i>' : '<i class="ri-play-fill"></i>';
+    void toggleAudioPlayback();
 };
 
 document.getElementById('nextBtn').onclick = () => {
@@ -711,10 +1188,8 @@ function updateNowPlayingHighlight(trackUrl) {
         card.classList.remove('now-playing');
     });
     
-    const allCards = document.querySelectorAll('.track-card');
-    allCards.forEach(card => {
-        const menuBtn = card.querySelector('.track-menu-btn');
-        if (menuBtn && menuBtn.getAttribute('data-url') === trackUrl) {
+    document.querySelectorAll('.track-card').forEach(card => {
+        if (card.dataset.scUrl === trackUrl) {
             card.classList.add('now-playing');
         }
     });
@@ -813,32 +1288,12 @@ audio.onended = () => {
         } else if (repeatMode === 'all') {
             currentTrackIndex = 0;
             playTrack(allTracks[currentTrackIndex]);
+        } else {
+            syncPlayUiFromAudio();
         }
     }
 };
 
-function setViewMode(mode) {
-    viewMode = mode;
-    localStorage.setItem('noir_view_mode', mode);
-    
-    const gridBtn = document.getElementById('gridViewBtn');
-    const listBtn = document.getElementById('listViewBtn');
-    if (mode === 'grid') {
-        gridBtn.classList.add('active');
-        listBtn.classList.remove('active');
-        musicGrid.classList.remove('music-list');
-    } else {
-        listBtn.classList.add('active');
-        gridBtn.classList.remove('active');
-        musicGrid.classList.add('music-list');
-    }
-    
-    if (currentView === 'home') {
-        renderGrid(lastSearchTracks, "Результаты");
-    } else if (currentView === 'favs') {
-        renderGrid(favorites, "Избранное");
-    }
-}
 
 function updateShuffleButton() {
     const shuffleBtn = document.getElementById('shuffleBtn');
@@ -884,5 +1339,3 @@ document.getElementById('repeatBtn').onclick = () => {
     updateRepeatButton();
 };
  
-document.getElementById('gridViewBtn').onclick = () => setViewMode('grid');
-document.getElementById('listViewBtn').onclick = () => setViewMode('list');

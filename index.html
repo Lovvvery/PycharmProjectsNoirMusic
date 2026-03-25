@@ -9,6 +9,7 @@
     <title>SonicWave | Telegram Mini App</title>
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/albums.css">
     
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     
@@ -68,7 +69,7 @@
                             <h3>Рекомендации для вас</h3>
                             <a href="#" class="view-all" data-section="recommendations">Все →</a>
                         </div>
-                        <div class="section-tracks" id="recTracks"></div>
+                        <div class="music-list" id="recTracks"></div>
                     </section>
 
                     <section class="section">
@@ -76,7 +77,7 @@
                             <h3>Сейчас в тренде</h3>
                             <a href="#" class="view-all" data-section="trending">Все →</a>
                         </div>
-                        <div class="section-tracks" id="trendTracks"></div>
+                        <div class="music-list" id="trendTracks"></div>
                     </section>
 
                     <section class="section">
@@ -84,7 +85,7 @@
                             <h3>Популярные артисты</h3>
                             <a href="#" class="view-all" data-section="popular">Все →</a>
                         </div>
-                        <div class="section-tracks" id="artistTracks"></div>
+                        <div class="music-list" id="artistTracks"></div>
                     </section>
                 </div>
             </div>
@@ -94,24 +95,26 @@
                     <i class="ri-search-line"></i>
                     <input type="text" id="searchInput" placeholder="Поиск музыки...">
                 </div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div class="search-results-head">
                     <h2 id="resultsTitle">Результаты</h2>
-                    <div class="view-switcher">
-                        <button id="gridViewBtn" class="view-btn active" title="Сетка">
-                            <i class="ri-layout-grid-fill"></i>
-                        </button>
-                        <button id="listViewBtn" class="view-btn" title="Список">
-                            <i class="ri-list-unordered"></i>
-                        </button>
+                </div>
+                <div id="searchNowPlaying" class="search-now-playing" hidden role="button" tabindex="0" aria-label="Развернуть плеер">
+                    <div class="search-now-playing__cover-wrap">
+                        <img id="searchNowPlayingCover" class="search-now-playing__cover" src="" alt="">
+                    </div>
+                    <div class="search-now-playing__meta">
+                        <span id="searchNowPlayingLabel" class="search-now-playing__label">Сейчас играет</span>
+                        <h3 id="searchNowPlayingTitle" class="search-now-playing__title">—</h3>
+                        <p id="searchNowPlayingArtist" class="search-now-playing__artist">—</p>
                     </div>
                 </div>
-                <div id="musicGrid" class="music-grid"></div>
+                <div id="musicGrid" class="music-list music-list--compact"></div>
             </div>
         </main>
 
         <footer class="player-bar">
             <div class="track-detail">
-                <div class="cover-art"><img id="playerCover" src=""></div>
+                <div class="cover-art" id="playerCoverBtn" role="button" tabindex="0" aria-label="Развернуть плеер" title="Развернуть плеер"><img id="playerCover" src="" alt="Обложка"></div>
                 <div style="flex: 1; overflow: hidden;">
                     <div id="playerTitle" style="font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Выбери трек</div>
                     <div id="playerArtist" style="font-size:12px; color:#666; cursor:pointer; transition:0.2s">...</div>
